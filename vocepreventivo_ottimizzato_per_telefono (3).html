@@ -1,0 +1,3101 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0F172A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="VocePreventivo" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>VocePreventivo — Preventivi veloci a voce per artigiani</title>
+  <link id="pwa-manifest-link" rel="manifest" href="" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    // Configurazione del font Inter e palette di riferimento per VocePreventivo
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Stili di base, ottimizzazione touch per telefono, animazione microfono e regole di stampa A4 */
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: rgba(234, 88, 12, 0.16);
+      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 5.5rem);
+    }
+
+    @media (min-width: 640px) {
+      body {
+        padding-bottom: 3rem;
+      }
+    }
+
+    /* Evita lo zoom automatico del browser mobile al tap sugli input/select/textarea */
+    input, select, textarea {
+      font-size: 16px;
+      touch-action: manipulation;
+      -webkit-user-select: text;
+      user-select: text;
+    }
+
+    button, a, [role="button"] {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: rgba(234, 88, 12, 0.22);
+      cursor: pointer;
+    }
+
+    button, a, [role="button"] {
+      touch-action: manipulation;
+    }
+
+    /* Protezione dimensionale SVG in caso il CDN CSS non venga caricato (es. anteprima WhatsApp iOS) */
+    svg {
+      max-width: 100%;
+      max-height: 100%;
+    }
+    header svg {
+      width: 24px;
+      height: 24px;
+    }
+    button svg, label svg {
+      width: 20px;
+      height: 20px;
+    }
+    nav svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    /* Fallback visivo completo quando il file viene aperto in anteprime ristrette su iPhone */
+    .max-w-4xl {
+      max-width: 56rem;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    header.no-print {
+      background-color: #0f172a;
+      color: #ffffff;
+      padding: 12px 16px;
+      border-bottom: 1px solid #1e293b;
+    }
+    header.no-print > div {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    header.no-print > div > div:first-child {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    header.no-print > div > div:first-child > div:first-child {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background-color: #ea580c;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    header.no-print h1 {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 0;
+      line-height: 1.1;
+    }
+    header.no-print p {
+      font-size: 12px;
+      color: #cbd5e1;
+      margin: 4px 0 0 0;
+    }
+    main.no-print {
+      padding: 20px 16px;
+    }
+    main.no-print > section > div,
+    main.no-print > section > div > div[id$="-section"],
+    #quote-editor-section {
+      background-color: #ffffff;
+      border: 2px solid #e2e8f0;
+      border-radius: 24px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-sizing: border-box;
+    }
+    main.no-print h2 {
+      font-size: 22px;
+      font-weight: 800;
+      color: #0f172a;
+      margin: 8px 0 4px 0;
+    }
+    main.no-print p {
+      font-size: 14px;
+      color: #475569;
+      margin: 0;
+    }
+    main.no-print button,
+    main.no-print label[for] {
+      min-height: 46px;
+      border-radius: 14px;
+      font-weight: 700;
+      padding: 10px 16px;
+      box-sizing: border-box;
+    }
+    #btn-record-voice {
+      background-color: #ea580c;
+      color: #ffffff;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+    }
+    #btn-record-voice > span:first-child {
+      width: 36px;
+      height: 36px;
+      border-radius: 9999px;
+      background-color: rgba(255, 255, 255, 0.2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    #btn-keyboard-voice {
+      background-color: #f1f5f9;
+      color: #0f172a;
+      border: 2px solid #cbd5e1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      margin-top: 10px;
+    }
+    main.no-print > section > div > div:nth-child(2) > div:first-child {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    #speech-status-box {
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-top: 10px;
+    }
+    textarea, input[type="text"], input[type="number"], input[type="tel"], input[type="email"], select {
+      width: 100%;
+      box-sizing: border-box;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 10px 12px;
+      background-color: #ffffff;
+      color: #0f172a;
+      margin-top: 4px;
+    }
+    button[onclick="generateQuoteFromText()"] {
+      width: 100%;
+      background-color: #0f172a;
+      color: #ffffff;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    #summary-subtotal, #summary-discount-amount, #summary-taxable, #summary-vat-amount, #summary-total {
+      float: right;
+    }
+    nav.no-print.sm\:hidden {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background-color: #ffffff;
+      border-top: 2px solid #e2e8f0;
+      padding: 6px 8px calc(env(safe-area-inset-bottom, 0px) + 6px);
+      z-index: 40;
+    }
+    nav.no-print.sm\:hidden > div {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    nav.no-print.sm\:hidden button {
+      background-color: #f8fafc;
+      color: #334155;
+      border: 1px solid #e2e8f0;
+      min-height: 48px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+    }
+
+    @keyframes pulse-ring {
+      0% {
+        box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55);
+      }
+      70% {
+        box-shadow: 0 0 0 18px rgba(220, 38, 38, 0);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(220, 38, 38, 0);
+      }
+    }
+
+    .mic-recording {
+      animation: pulse-ring 1.5s infinite;
+    }
+
+    #printable-quote-sheet {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm 14mm;
+      }
+
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        font-size: 11pt;
+        padding-bottom: 0 !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      #printable-quote-sheet {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+
+      .print-break-inside-avoid {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#F8FAFC] text-[#0F172A] pb-28 sm:pb-12">
+
+  <!-- Barra superiore con navigazione -->
+  <header class="no-print sticky top-0 z-30 bg-[#0F172A] text-white shadow-md border-b border-slate-800">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-[#EA580C] flex items-center justify-center shrink-0 shadow-sm">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3a3 3 0 00-3 3v6a3 3 0 006 0V6a3 3 0 00-3-3z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v3m-4 0h8" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-none truncate">
+            Voce<span class="text-[#FB923C]">Preventivo</span>
+          </h1>
+          <p class="text-xs text-slate-300 mt-1 truncate">
+            Preventivi vocali in PDF per artigiani
+          </p>
+        </div>
+      </div>
+
+      <nav class="hidden sm:flex items-center gap-2" aria-label="Navigazione principale">
+        <button
+          id="nav-desktop-home"
+          type="button"
+          onclick="switchView('home')"
+          class="nav-btn-desktop px-4 py-2.5 rounded-xl text-sm font-bold transition min-h-[44px] flex items-center gap-2 cursor-pointer"
+        >
+          <span>Nuovo Preventivo</span>
+        </button>
+        <button
+          id="nav-desktop-listino"
+          type="button"
+          onclick="switchView('listino')"
+          class="nav-btn-desktop px-4 py-2.5 rounded-xl text-sm font-bold transition min-h-[44px] flex items-center gap-2 cursor-pointer"
+        >
+          <span>Il mio listino</span>
+        </button>
+        <button
+          id="nav-desktop-storico"
+          type="button"
+          onclick="switchView('storico')"
+          class="nav-btn-desktop px-4 py-2.5 rounded-xl text-sm font-bold transition min-h-[44px] flex items-center gap-2 cursor-pointer"
+        >
+          <span>Storico</span>
+          <span id="storico-badge-desktop" class="px-2 py-0.5 text-xs rounded-full bg-slate-700 text-white">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Messaggio di notifica non invasivo (sostituisce alert/confirm) -->
+  <div id="toast-banner" class="no-print fixed top-20 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md hidden">
+    <div id="toast-inner" class="rounded-2xl px-4 py-3.5 shadow-xl border-2 flex items-center justify-between gap-3 text-sm font-bold bg-white text-slate-900 border-slate-300">
+      <span id="toast-message" class="leading-snug"></span>
+      <button type="button" onclick="hideToast()" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 shrink-0 cursor-pointer" aria-label="Chiudi avviso">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Contenitore principale -->
+  <main class="no-print max-w-4xl mx-auto px-4 pt-5 space-y-6">
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 1: DETTATURA VOCALE + EDITOR & ANTEPRIMA PREVENTIVO             -->
+    <!-- ===================================================================== -->
+    <section id="view-home" class="space-y-6">
+      <div class="bg-white rounded-3xl border-2 border-slate-200 shadow-sm p-5 sm:p-7 space-y-5">
+        <div>
+          <span class="inline-block text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-orange-100 text-[#C2410C]">
+            Passo 1 • Parla o scrivi
+          </span>
+          <h2 class="text-2xl font-extrabold text-[#0F172A] mt-2">
+            Detta o scrivi il lavoro da preventivare
+          </h2>
+          <p class="text-sm text-slate-600 mt-1">
+            Indica cliente, indirizzo e lavorazioni: i prezzi del tuo listino vengono applicati in automatico.
+          </p>
+        </div>
+
+        <!-- Bottone centrale Registra Vocale + scorciatoia microfono tastiera su telefono -->
+        <div class="flex flex-col items-center justify-center py-2 gap-3">
+          <div class="w-full flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
+            <button
+              id="btn-record-voice"
+              type="button"
+              onclick="toggleVoiceRecording()"
+              class="w-full sm:w-auto min-w-[250px] min-h-[68px] px-7 py-4 rounded-2xl bg-[#EA580C] hover:bg-[#C2410C] active:scale-[0.99] text-white font-extrabold text-lg sm:text-xl shadow-lg transition flex items-center justify-center gap-3 cursor-pointer"
+            >
+              <span class="w-11 h-11 rounded-full bg-white/20 flex items-center justify-center shrink-0">
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 3a3 3 0 00-3 3v6a3 3 0 006 0V6a3 3 0 00-3-3z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v3m-4 0h8" />
+                </svg>
+              </span>
+              <span id="btn-record-label">Registra vocale</span>
+            </button>
+
+            <button
+              id="btn-keyboard-voice"
+              type="button"
+              onclick="focusDictationForMobileKeyboard()"
+              class="w-full sm:w-auto min-h-[56px] sm:min-h-[68px] px-5 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-900 border-2 border-slate-300 font-bold text-sm sm:text-base transition flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <svg class="w-5 h-5 text-[#EA580C] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+              </svg>
+              <span>Scrivi / Detta da tastiera</span>
+            </button>
+          </div>
+
+          <!-- Stato microfono -->
+          <div id="speech-status-box" class="w-full rounded-2xl bg-slate-50 border border-slate-200 px-4 py-3 text-sm text-slate-700">
+            <div class="flex items-center gap-2 font-semibold">
+              <span id="speech-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+              <span id="speech-status-text">Pronto sul telefono: usa Registra vocale oppure tocca il campo testo e usa il microfono della tastiera.</span>
+            </div>
+            <p id="speech-interim-text" class="mt-1.5 text-slate-500 italic hidden"></p>
+          </div>
+        </div>
+
+        <!-- Campo testo modificabile -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label for="dictation-textarea" class="block text-sm font-bold text-slate-800">
+              Trascrizione o testo del lavoro (modificabile)
+            </label>
+            <button
+              type="button"
+              onclick="clearDictationText()"
+              class="min-h-[38px] text-xs font-bold text-slate-600 hover:text-red-700 px-3 py-1 rounded-lg hover:bg-red-50 transition cursor-pointer"
+            >
+              Svuota
+            </button>
+          </div>
+          <textarea
+            id="dictation-textarea"
+            rows="4"
+            placeholder="Scrivi o detta qui il cliente, l'indirizzo e i lavori da fare..."
+            class="w-full rounded-2xl border-2 border-slate-300 focus:border-[#EA580C] focus:ring-4 focus:ring-orange-100 p-4 text-base sm:text-lg text-slate-900 placeholder:text-slate-400 outline-none transition leading-relaxed bg-white"
+          ></textarea>
+        </div>
+
+        <!-- Bottone Genera preventivo -->
+        <div class="pt-1">
+          <button
+            type="button"
+            onclick="generateQuoteFromText()"
+            class="w-full min-h-[58px] px-6 py-4 rounded-2xl bg-[#0F172A] hover:bg-[#1E293B] active:scale-[0.99] text-white font-extrabold text-lg shadow-md transition flex items-center justify-center gap-3 cursor-pointer"
+          >
+            <svg class="w-6 h-6 text-[#FB923C]" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span>Genera preventivo</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- EDITOR RAPIDO & ANTEPRIMA PREVENTIVO                                  -->
+      <!-- =================================================================== -->
+      <div id="quote-editor-section" class="bg-white rounded-3xl border-2 border-slate-200 shadow-sm p-5 sm:p-7 space-y-6">
+
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 pb-4">
+          <div>
+            <span class="inline-block text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-slate-100 text-slate-800">
+              Passo 2 • Controlla, modifica e invia
+            </span>
+            <h2 id="quote-editor-title" class="text-2xl font-extrabold text-[#0F172A] mt-2">
+              Preventivo #PRV-001
+            </h2>
+            <p id="quote-created-meta" class="text-xs sm:text-sm text-slate-500 mt-0.5"></p>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <label for="quote-status-select" class="text-xs font-bold text-slate-600 uppercase">Stato:</label>
+            <select
+              id="quote-status-select"
+              onchange="updateQuoteMetaAndSave()"
+              class="min-h-[48px] px-4 py-2 rounded-xl border-2 border-slate-300 bg-white font-bold text-sm text-slate-900 focus:border-[#EA580C] outline-none"
+            >
+              <option value="Bozza">Bozza</option>
+              <option value="Inviato">Inviato</option>
+              <option value="Accettato">Accettato</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Avviso prezzi mancanti (giallo chiaro) -->
+        <div id="missing-prices-alert" class="hidden rounded-2xl bg-amber-100 border-2 border-amber-400 p-4 text-amber-950">
+          <div class="flex items-start gap-3">
+            <svg class="w-6 h-6 text-amber-700 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            <div class="text-sm leading-snug">
+              <p class="font-extrabold text-base">Inserisci prezzo — voce non trovata nel listino</p>
+              <p class="mt-1">Le righe in giallo sono state lasciate a <strong>0.00 EUR</strong> perché non erano nel listino: tocca il campo <strong>Prezzo unit. (EUR)</strong> per impostarlo.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cliente, Indirizzo e Validità -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label for="client-name-input" class="block text-sm font-bold text-slate-800 mb-1.5">
+              Cliente
+            </label>
+            <input
+              id="client-name-input"
+              type="text"
+              placeholder="Nome e cognome cliente"
+              oninput="updateQuoteMetaAndSave()"
+              class="w-full min-h-[48px] px-4 py-2.5 rounded-xl border-2 border-slate-300 focus:border-[#EA580C] outline-none text-base font-medium"
+            />
+          </div>
+
+          <div>
+            <label for="client-address-input" class="block text-sm font-bold text-slate-800 mb-1.5">
+              Indirizzo lavoro
+            </label>
+            <input
+              id="client-address-input"
+              type="text"
+              placeholder="Via, civico, città"
+              oninput="updateQuoteMetaAndSave()"
+              class="w-full min-h-[48px] px-4 py-2.5 rounded-xl border-2 border-slate-300 focus:border-[#EA580C] outline-none text-base font-medium"
+            />
+          </div>
+
+          <div>
+            <label for="quote-validity-input" class="block text-sm font-bold text-slate-800 mb-1.5">
+              Validità (giorni)
+            </label>
+            <input
+              id="quote-validity-input"
+              type="number"
+              min="1"
+              max="365"
+              value="30"
+              oninput="updateQuoteMetaAndSave()"
+              class="w-full min-h-[48px] px-4 py-2.5 rounded-xl border-2 border-slate-300 focus:border-[#EA580C] outline-none text-base font-semibold"
+            />
+          </div>
+        </div>
+
+        <!-- Righe preventivo -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base sm:text-lg font-extrabold text-[#0F172A]">
+              Voci del preventivo
+            </h3>
+            <span class="text-xs font-semibold text-slate-500">Modifica con un tap</span>
+          </div>
+
+          <div id="quote-items-container" class="space-y-3"></div>
+
+          <button
+            type="button"
+            onclick="addQuoteItem()"
+            class="w-full sm:w-auto min-h-[48px] px-5 py-3 rounded-2xl border-2 border-dashed border-slate-300 hover:border-[#EA580C] hover:bg-orange-50 text-slate-800 font-bold text-sm sm:text-base transition flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <svg class="w-5 h-5 text-[#EA580C]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>Aggiungi riga</span>
+          </button>
+        </div>
+
+        <!-- Sconto, IVA, Note e Riepilogo Totali -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-2 border-t border-slate-200">
+          <div class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <!-- Sconto EUR o % -->
+              <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200">
+                <div class="flex items-center justify-between mb-1.5">
+                  <label for="quote-discount-value" class="text-xs font-extrabold uppercase text-slate-700">
+                    Sconto
+                  </label>
+                  <div class="inline-flex rounded-lg bg-white border border-slate-300 p-0.5 text-xs font-bold">
+                    <button
+                      id="discount-type-eur"
+                      type="button"
+                      onclick="setDiscountType('eur')"
+                      class="px-2.5 py-1 rounded-md transition cursor-pointer"
+                    >
+                      EUR
+                    </button>
+                    <button
+                      id="discount-type-pct"
+                      type="button"
+                      onclick="setDiscountType('pct')"
+                      class="px-2.5 py-1 rounded-md transition cursor-pointer"
+                    >
+                      %
+                    </button>
+                  </div>
+                </div>
+                <input
+                  id="quote-discount-value"
+                  type="number"
+                  min="0"
+                  step="0.5"
+                  value="0"
+                  oninput="updateDiscountAndRecalculate()"
+                  class="w-full min-h-[46px] px-3 py-2 rounded-xl border-2 border-slate-300 focus:border-[#EA580C] outline-none bg-white text-base font-bold"
+                />
+              </div>
+
+              <!-- Aliquota IVA -->
+              <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200">
+                <label for="quote-vat-select" class="block text-xs font-extrabold uppercase text-slate-700 mb-1.5">
+                  Aliquota IVA
+                </label>
+                <select
+                  id="quote-vat-select"
+                  onchange="updateVatAndRecalculate()"
+                  class="w-full min-h-[46px] px-3 py-2 rounded-xl border-2 border-slate-300 focus:border-[#EA580C] outline-none bg-white text-sm font-bold text-slate-900"
+                >
+                  <option value="10">10% Manutenzione</option>
+                  <option value="22">22% Ordinaria</option>
+                  <option value="0">Esente</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="quote-notes-input" class="block text-sm font-bold text-slate-800 mb-1.5">
+                Note e condizioni di pagamento
+              </label>
+              <textarea
+                id="quote-notes-input"
+                rows="2"
+                oninput="updateQuoteMetaAndSave()"
+                placeholder="Modalità di pagamento, tempistiche o note per il cliente..."
+                class="w-full rounded-xl border-2 border-slate-300 focus:border-[#EA580C] outline-none p-3 text-sm text-slate-800"
+              ></textarea>
+            </div>
+          </div>
+
+          <!-- Box Totali -->
+          <div class="bg-[#0F172A] text-white rounded-2xl p-5 flex flex-col justify-between space-y-3 shadow-sm">
+            <div class="space-y-2.5 text-sm sm:text-base">
+              <div class="flex items-center justify-between text-slate-300">
+                <span>Subtotale</span>
+                <span id="summary-subtotal" class="font-bold text-white">0.00 EUR</span>
+              </div>
+
+              <div id="summary-discount-row" class="flex items-center justify-between text-emerald-400 hidden">
+                <span id="summary-discount-label">Sconto</span>
+                <span id="summary-discount-amount" class="font-bold">-0.00 EUR</span>
+              </div>
+
+              <div class="flex items-center justify-between text-slate-300">
+                <span>Imponibile</span>
+                <span id="summary-taxable" class="font-bold text-white">0.00 EUR</span>
+              </div>
+
+              <div class="flex items-center justify-between text-slate-300">
+                <span id="summary-vat-label">IVA (10%)</span>
+                <span id="summary-vat-amount" class="font-bold text-white">0.00 EUR</span>
+              </div>
+            </div>
+
+            <div class="border-t border-slate-700 pt-3 flex items-baseline justify-between gap-2">
+              <span class="text-sm sm:text-base font-extrabold uppercase tracking-wide text-orange-300">
+                Totale preventivo
+              </span>
+              <span id="summary-total" class="text-2xl sm:text-3xl font-extrabold text-white">
+                0.00 EUR
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pulsanti Esportazione e Salvataggio -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+          <button
+            type="button"
+            onclick="saveCurrentQuoteToHistory(true)"
+            class="min-h-[54px] px-5 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-900 font-extrabold text-base border-2 border-slate-300 transition flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <svg class="w-5 h-5 text-slate-800" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+            <span>Salva in Storico</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="downloadQuotePdf()"
+            id="btn-download-pdf"
+            class="min-h-[54px] px-5 py-3.5 rounded-2xl bg-[#EA580C] hover:bg-[#C2410C] active:scale-[0.99] text-white font-extrabold text-base shadow-md transition flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <svg class="w-5 h-5 text-white shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span id="btn-download-pdf-label">Scarica PDF</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="shareQuoteOnWhatsApp()"
+            class="min-h-[54px] px-5 py-3.5 rounded-2xl bg-[#15803D] hover:bg-[#166534] active:scale-[0.99] text-white font-extrabold text-base shadow-md transition flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20.52 3.48A11.82 11.82 0 0012.07 0C5.5 0 .16 5.34.16 11.91c0 2.1.55 4.15 1.6 5.96L0 24l6.3-1.65a11.86 11.86 0 005.77 1.47h.01c6.57 0 11.91-5.34 11.91-11.91 0-3.18-1.24-6.17-3.47-8.43zM12.08 21.8a9.87 9.87 0 01-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.84 9.84 0 01-1.51-5.26c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 012.89 7c0 5.45-4.44 9.89-9.9 9.89zm5.42-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.05 1.02-1.05 2.5s1.07 2.9 1.22 3.1c.15.2 2.11 3.22 5.11 4.52.71.31 1.27.49 1.7.63.72.23 1.37.2 1.89.12.58-.09 1.76-.72 2.01-1.41.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35z" />
+            </svg>
+            <span>Invia su WhatsApp</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 2: IL MIO LISTINO, TARIFFE & DATI AZIENDA                      -->
+    <!-- ===================================================================== -->
+    <section id="view-listino" class="hidden space-y-6">
+
+      <!-- Dati Azienda + Logo -->
+      <div class="bg-white rounded-3xl border-2 border-slate-200 shadow-sm p-5 sm:p-7 space-y-5">
+        <div>
+          <span class="inline-block text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-slate-100 text-slate-800">
+            Intestazione PDF
+          </span>
+          <h2 class="text-2xl font-extrabold text-[#0F172A] mt-2">
+            Dati della tua azienda
+          </h2>
+          <p class="text-sm text-slate-600 mt-1">
+            Compaiono in alto su ogni preventivo stampato o esportato in PDF.
+          </p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200">
+          <div class="w-20 h-20 rounded-2xl bg-white border-2 border-dashed border-slate-300 flex items-center justify-center overflow-hidden shrink-0">
+            <img id="company-logo-img" src="" alt="Logo azienda" class="w-full h-full object-contain hidden" />
+            <span id="company-logo-placeholder" class="text-xs font-bold text-slate-400 text-center px-1">Nessun logo</span>
+          </div>
+          <div class="space-y-2">
+            <label class="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-sm font-bold cursor-pointer transition">
+              <span>Carica logo</span>
+              <input id="company-logo-input" type="file" accept="image/*" onchange="handleLogoUpload(event)" class="hidden" />
+            </label>
+            <button
+              id="btn-remove-logo"
+              type="button"
+              onclick="removeCompanyLogo()"
+              class="hidden ml-2 min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold text-red-700 hover:bg-red-50 cursor-pointer"
+            >
+              Rimuovi
+            </button>
+            <p class="text-xs text-slate-500">PNG, JPG o WEBP. Salvato in locale sul dispositivo.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="company-name" class="block text-sm font-bold text-slate-800 mb-1.5">Nome azienda / ditta</label>
+            <input
+              id="company-name"
+              type="text"
+              placeholder="Nome della tua ditta"
+              oninput="saveCompanyAndRates()"
+              class="w-full min-h-[48px] px-4 py-2.5 rounded-xl border-2 border-slate-300 focus:border-[#EA580C] outline-none text-base"
+            />
+          </div>
+          <div>
+            <label for="company-vat" class="block text-sm font-bold text-slate-800 mb-1.5">Partita IVA</label>
+            <input
+              id="company-vat"
+              type="text"
+              placeholder="IT00000000000"
+              oninput="saveCompanyAndRates()"
+              class="w-full min-h-[48px] px-4 py-2.5 rounded-xl border-2 border-slate-300 focus:border-[#EA580C] outline-none text-base"
+            />
+          </div>
+          <div>
+            <label for="company-phone" class="block text-sm font-bold text-slate-800 mb-1.5">Telefono / WhatsApp</label>
+            <input
+              id="company-phone"
+              type="tel"
+              placeholder="+39 333 000 0000"
+              oninput="saveCompanyAndRates()"
+              class="w-full min-h-[48px] px-4 py-2.5 rounded-xl border-2 border-slate-300 focus:border-[#EA580C] outline-none text-base"
+            />
+          </div>
+          <div>
+            <label for="company-email" class="block text-sm font-bold text-slate-800 mb-1.5">Email</label>
+            <input
+              id="company-email"
+              type="email"
+              placeholder="info@tuaazienda.it"
+              oninput="saveCompanyAndRates()"
+              class="w-full min-h-[48px] px-4 py-2.5 rounded-xl border-2 border-slate-300 focus:border-[#EA580C] outline-none text-base"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Tariffe base e IVA predefinita -->
+      <div class="bg-white rounded-3xl border-2 border-slate-200 shadow-sm p-5 sm:p-7 space-y-5">
+        <div>
+          <span class="inline-block text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-orange-100 text-[#C2410C]">
+            Parametri rapidi
+          </span>
+          <h2 class="text-2xl font-extrabold text-[#0F172A] mt-2">
+            Tariffa oraria, uscita e IVA base
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label for="hourly-rate" class="block text-sm font-bold text-slate-800 mb-1.5">Tariffa oraria (EUR/h)</label>
+            <input
+              id="hourly-rate"
+              type="number"
+              min="0"
+              step="1"
+              oninput="saveCompanyAndRates()"
+              class="w-full min-h-[48px] px-4 py-2.5 rounded-xl border-2 border-slate-300 focus:border-[#EA580C] outline-none text-base font-bold"
+            />
+          </div>
+          <div>
+            <label for="callout-rate" class="block text-sm font-bold text-slate-800 mb-1.5">Diritto di uscita (EUR)</label>
+            <input
+              id="callout-rate"
+              type="number"
+              min="0"
+              step="1"
+              oninput="saveCompanyAndRates()"
+              class="w-full min-h-[48px] px-4 py-2.5 rounded-xl border-2 border-slate-300 focus:border-[#EA580C] outline-none text-base font-bold"
+            />
+          </div>
+          <div>
+            <label for="default-vat" class="block text-sm font-bold text-slate-800 mb-1.5">IVA predefinita</label>
+            <select
+              id="default-vat"
+              onchange="saveCompanyAndRates()"
+              class="w-full min-h-[48px] px-4 py-2.5 rounded-xl border-2 border-slate-300 focus:border-[#EA580C] outline-none text-base font-bold bg-white"
+            >
+              <option value="10">10% Manutenzione</option>
+              <option value="22">22% Ordinaria</option>
+              <option value="0">Esente</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gestione Listino Voci + Import/Export JSON/CSV + Ripristino -->
+      <div class="bg-white rounded-3xl border-2 border-slate-200 shadow-sm p-5 sm:p-7 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <span class="inline-block text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-orange-100 text-[#C2410C]">
+              Prezzi per il riconoscimento vocale
+            </span>
+            <h2 class="text-2xl font-extrabold text-[#0F172A] mt-2">
+              Il mio listino prezzi
+            </h2>
+            <p class="text-sm text-slate-600 mt-1">
+              Quando parli o scrivi, le voci presenti qui vengono riconosciute automaticamente con il loro prezzo.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onclick="resetPriceListToDefaults()"
+            class="min-h-[46px] px-4 py-2.5 rounded-xl border-2 border-slate-300 hover:bg-slate-100 text-slate-800 font-bold text-xs sm:text-sm shrink-0 cursor-pointer transition"
+          >
+            Ripristina listino predefinito
+          </button>
+        </div>
+
+        <!-- Barra Importa / Esporta JSON & CSV -->
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 flex flex-wrap items-center gap-2.5">
+          <span class="text-xs font-extrabold uppercase text-slate-600 mr-1">Backup / Scambio listino:</span>
+          <button
+            type="button"
+            onclick="exportCatalog('json')"
+            class="min-h-[42px] px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 font-bold text-xs cursor-pointer"
+          >
+            Esporta JSON
+          </button>
+          <button
+            type="button"
+            onclick="exportCatalog('csv')"
+            class="min-h-[42px] px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 font-bold text-xs cursor-pointer"
+          >
+            Esporta CSV
+          </button>
+          <label class="min-h-[42px] px-3.5 py-2 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white font-bold text-xs inline-flex items-center cursor-pointer">
+            <span>Importa JSON / CSV</span>
+            <input id="import-catalog-input" type="file" accept=".json,.csv,application/json,text/csv" onchange="handleCatalogImport(event)" class="hidden" />
+          </label>
+        </div>
+
+        <!-- Aggiungi nuova voce al listino -->
+        <div class="rounded-2xl bg-orange-50/70 border-2 border-orange-200 p-4 space-y-3">
+          <p class="text-sm font-extrabold text-slate-900">Aggiungi una nuova voce al listino</p>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+            <div class="sm:col-span-6">
+              <label for="new-catalog-name" class="block text-xs font-bold text-slate-700 mb-1">Nome voce / lavorazione</label>
+              <input
+                id="new-catalog-name"
+                type="text"
+                placeholder="Es. Sostituzione sifone"
+                class="w-full min-h-[46px] px-3.5 py-2 rounded-xl border-2 border-slate-300 focus:border-[#EA580C] outline-none bg-white text-sm sm:text-base font-medium"
+              />
+            </div>
+            <div class="sm:col-span-3">
+              <label for="new-catalog-unit" class="block text-xs font-bold text-slate-700 mb-1">Unità</label>
+              <select
+                id="new-catalog-unit"
+                class="w-full min-h-[46px] px-3 py-2 rounded-xl border-2 border-slate-300 focus:border-[#EA580C] outline-none bg-white text-sm sm:text-base font-bold"
+              >
+                <option value="intervento">intervento</option>
+                <option value="ora">ora</option>
+                <option value="pz">pz</option>
+                <option value="mq">mq</option>
+                <option value="forfait">forfait</option>
+              </select>
+            </div>
+            <div class="sm:col-span-3">
+              <label for="new-catalog-price" class="block text-xs font-bold text-slate-700 mb-1">Prezzo (EUR)</label>
+              <input
+                id="new-catalog-price"
+                type="number"
+                min="0"
+                step="0.5"
+                placeholder="0.00"
+                class="w-full min-h-[46px] px-3.5 py-2 rounded-xl border-2 border-slate-300 focus:border-[#EA580C] outline-none bg-white text-sm sm:text-base font-bold"
+              />
+            </div>
+          </div>
+          <button
+            type="button"
+            onclick="addCatalogItem()"
+            class="w-full sm:w-auto min-h-[46px] px-5 py-2.5 rounded-xl bg-[#EA580C] hover:bg-[#C2410C] text-white font-extrabold text-sm sm:text-base shadow-sm cursor-pointer transition"
+          >
+            + Aggiungi al listino
+          </button>
+        </div>
+
+        <!-- Elenco voci del listino -->
+        <div id="catalog-items-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 3: STORICO PREVENTIVI                                           -->
+    <!-- ===================================================================== -->
+    <section id="view-storico" class="hidden space-y-6">
+      <div class="bg-white rounded-3xl border-2 border-slate-200 shadow-sm p-5 sm:p-7 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <span class="inline-block text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-slate-100 text-slate-800">
+              Archivio locale
+            </span>
+            <h2 class="text-2xl font-extrabold text-[#0F172A] mt-2">
+              Storico preventivi
+            </h2>
+            <p class="text-sm text-slate-600 mt-1">
+              Apri, duplica, aggiorna lo stato o elimina qualsiasi preventivo salvato su questo dispositivo.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onclick="startNewBlankQuote()"
+            class="min-h-[48px] px-5 py-2.5 rounded-xl bg-[#EA580C] hover:bg-[#C2410C] text-white font-extrabold text-sm shadow-sm cursor-pointer transition shrink-0"
+          >
+            + Nuovo preventivo
+          </button>
+        </div>
+
+        <div id="history-list-container" class="space-y-3"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Barra di navigazione inferiore fissa su mobile -->
+  <nav class="no-print sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t-2 border-slate-200 shadow-[0_-4px_16px_rgba(15,23,42,0.08)]" style="padding-bottom: env(safe-area-inset-bottom, 0px);">
+    <div class="grid grid-cols-3 gap-1 px-2 py-1.5">
+      <button
+        id="nav-mobile-home"
+        type="button"
+        onclick="switchView('home')"
+        class="nav-btn-mobile min-h-[54px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-xs font-extrabold transition cursor-pointer"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3a3 3 0 00-3 3v6a3 3 0 006 0V6a3 3 0 00-3-3z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v3" />
+        </svg>
+        <span>Preventivo</span>
+      </button>
+
+      <button
+        id="nav-mobile-listino"
+        type="button"
+        onclick="switchView('listino')"
+        class="nav-btn-mobile min-h-[54px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-xs font-extrabold transition cursor-pointer"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+        </svg>
+        <span>Listino</span>
+      </button>
+
+      <button
+        id="nav-mobile-storico"
+        type="button"
+        onclick="switchView('storico')"
+        class="nav-btn-mobile min-h-[54px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-xs font-extrabold transition cursor-pointer relative"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span>Storico (<span id="storico-badge-mobile">0</span>)</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ===================================================================== -->
+  <!-- FOGLIO STAMPABILE / ESPORTABILE A4 (VISIBILE SOLO IN STAMPA @media print) -->
+  <!-- ===================================================================== -->
+  <div id="printable-quote-sheet" class="p-6 text-slate-900 bg-white">
+    <div class="flex items-start justify-between border-b-2 border-slate-800 pb-4">
+      <div class="flex items-start gap-4">
+        <img id="pdf-company-logo" src="" alt="Logo" class="w-16 h-16 object-contain hidden" />
+        <div>
+          <h1 id="pdf-company-name" class="text-xl font-extrabold text-slate-900"></h1>
+          <p id="pdf-company-vat" class="text-xs text-slate-600 mt-0.5"></p>
+          <p id="pdf-company-contacts" class="text-xs text-slate-600 mt-0.5"></p>
+        </div>
+      </div>
+      <div class="text-right">
+        <p class="text-xs font-extrabold uppercase tracking-wider text-orange-700">Preventivo</p>
+        <p id="pdf-quote-number" class="text-lg font-extrabold text-slate-900"></p>
+        <p id="pdf-quote-date" class="text-xs text-slate-600"></p>
+        <p id="pdf-quote-validity" class="text-xs text-slate-600"></p>
+      </div>
+    </div>
+
+    <div class="mt-4 p-3.5 rounded-lg bg-slate-50 border border-slate-200 print-break-inside-avoid">
+      <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Cliente</p>
+      <p id="pdf-client-name" class="text-base font-bold text-slate-900 mt-0.5"></p>
+      <p id="pdf-client-address" class="text-sm text-slate-700"></p>
+    </div>
+
+    <table class="w-full mt-5 border-collapse text-sm">
+      <thead>
+        <tr class="border-b-2 border-slate-800 text-left text-xs uppercase text-slate-600">
+          <th class="py-2 pr-3">Descrizione</th>
+          <th class="py-2 px-2 text-center">Unità</th>
+          <th class="py-2 px-2 text-right">Q.tà</th>
+          <th class="py-2 px-2 text-right">Prezzo unit.</th>
+          <th class="py-2 pl-2 text-right">Totale</th>
+        </tr>
+      </thead>
+      <tbody id="pdf-items-tbody" class="divide-y divide-slate-200"></tbody>
+    </table>
+
+    <div class="mt-6 flex justify-end print-break-inside-avoid">
+      <div class="w-full max-w-xs space-y-1.5 text-sm">
+        <div class="flex justify-between text-slate-700">
+          <span>Subtotale</span>
+          <span id="pdf-subtotal" class="font-semibold"></span>
+        </div>
+        <div id="pdf-discount-row" class="flex justify-between text-emerald-700 hidden">
+          <span id="pdf-discount-label">Sconto</span>
+          <span id="pdf-discount-amount" class="font-semibold"></span>
+        </div>
+        <div class="flex justify-between text-slate-700">
+          <span>Imponibile</span>
+          <span id="pdf-taxable" class="font-semibold"></span>
+        </div>
+        <div class="flex justify-between text-slate-700">
+          <span id="pdf-vat-label">IVA</span>
+          <span id="pdf-vat-amount" class="font-semibold"></span>
+        </div>
+        <div class="flex justify-between border-t-2 border-slate-900 pt-2 text-base font-extrabold text-slate-900">
+          <span>Totale</span>
+          <span id="pdf-total"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-6 pt-3 border-t border-slate-200 text-xs text-slate-600 print-break-inside-avoid">
+      <p id="pdf-notes" class="whitespace-pre-line"></p>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- LOGICA APPLICATIVA COMPLETA                                           -->
+  <!-- ===================================================================== -->
+  <script>
+    /* =====================================================================
+     * CONFIGURAZIONE MANIFEST IN MEMORIA PER AGGIUNTA A SCHERMATA HOME TELEFONO
+     * ===================================================================== */
+    function setupMobileManifest() {
+      try {
+        const linkEl = document.getElementById('pwa-manifest-link');
+        if (!linkEl) return;
+        const manifestObj = {
+          name: 'VocePreventivo',
+          short_name: 'VocePreventivo',
+          display: 'standalone',
+          background_color: '#F8FAFC',
+          theme_color: '#0F172A',
+          lang: 'it-IT'
+        };
+        const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        linkEl.href = URL.createObjectURL(blob);
+      } catch (_) {}
+    }
+
+    function focusDictationForMobileKeyboard() {
+      if (isRecording) stopVoiceRecording();
+      const ta = document.getElementById('dictation-textarea');
+      if (!ta) return;
+      ta.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => {
+        try {
+          ta.focus();
+        } catch (_) {}
+      }, 180);
+      setSpeechStatus(
+        'idle',
+        'Campo testo attivo: tocca il microfono sulla tastiera del telefono per dettare, poi premi Genera preventivo.'
+      );
+      showToast('Tocca il microfono della tastiera del telefono per dettare.', 'info');
+    }
+
+    /* =====================================================================
+     * COSTANTI, LISTINO PREDEFINITO E CHIAVI DI PERSISTENZA LOCALE
+     * ===================================================================== */
+    const STORAGE_KEYS = {
+      CATALOG: 'vocepreventivo_catalog_v1',
+      COMPANY: 'vocepreventivo_company_v1',
+      RATES: 'vocepreventivo_rates_v1',
+      DEFAULT_VAT: 'vocepreventivo_default_vat_v1',
+      HISTORY: 'vocepreventivo_history_v1',
+      COUNTER: 'vocepreventivo_counter_v1'
+    };
+
+    const DEFAULT_CATALOG = [
+      { id: 'cat-1', name: 'Doccino doccia', unit: 'intervento', unitPrice: 75.00 },
+      { id: 'cat-2', name: 'Lavandino', unit: 'intervento', unitPrice: 175.00 },
+      { id: 'cat-3', name: 'Box doccia', unit: 'intervento', unitPrice: 250.00 },
+      { id: 'cat-4', name: 'Bidet', unit: 'intervento', unitPrice: 700.00 },
+      { id: 'cat-5', name: 'Rifacimento tubature bagno nuove', unit: 'forfait', unitPrice: 1500.00 }
+    ];
+
+    const DEFAULT_RATES = {
+      hourlyRate: 45,
+      calloutRate: 30
+    };
+
+    const DEFAULT_COMPANY = {
+      name: '',
+      vat: '',
+      phone: '',
+      email: '',
+      logoDataUrl: ''
+    };
+
+    const UNITS_LIST = ['intervento', 'ora', 'pz', 'mq', 'forfait'];
+
+    const ITALIAN_NUMBER_WORDS = {
+      'un': 1, 'uno': 1, 'una': 1, "un'": 1,
+      'due': 2, 'tre': 3, 'quattro': 4, 'cinque': 5,
+      'sei': 6, 'sette': 7, 'otto': 8, 'nove': 9, 'dieci': 10,
+      'undici': 11, 'dodici': 12, 'mezzo': 0.5, 'mezza': 0.5
+    };
+
+    const FILLER_WORDS = new Set([
+      'a', 'ad', 'ai', 'al', 'alla', 'alle', 'allo', 'anche', 'avere',
+      'che', 'chi', 'ci', 'cio', 'ciò', 'come', 'con', 'cui', 'da', 'dagli',
+      'dai', 'dal', 'dalla', 'dalle', 'dallo', 'de', 'degli', 'dei', 'del',
+      'della', 'delle', 'dello', 'di', 'dico', 'dire', 'dove', 'e', 'ed',
+      'era', 'ero', 'essere', 'fa', 'fai', 'fanno', 'fare', 'fatto', 'gli',
+      'ha', 'hai', 'hanno', 'ho', 'i', 'il', 'in', 'inoltre', 'io', 'l',
+      'la', 'le', 'lei', 'li', 'lo', 'loro', 'lui', 'ma', 'me', 'mi', 'mia',
+      'mie', 'miei', 'mio', 'nei', 'nel', 'nella', 'nelle', 'nello', 'non',
+      'noi', 'nuova', 'nuove', 'nuovi', 'nuovo', 'o', 'od', 'oggi', 'oltre',
+      'ora', 'ore', 'per', 'piu', 'più', 'poi', 'pure', 'qua', 'quale',
+      'quali', 'quella', 'quelle', 'quelli', 'quello', 'qui', 'quindi',
+      'sara', 'sarà', 'se', 'sei', 'si', 'sia', 'siamo', 'siete', 'so',
+      'solo', 'soltanto', 'sono', 'sopra', 'sotto', 'sta', 'stanno', 'stare',
+      'stato', 'su', 'sue', 'sui', 'sul', 'sulla', 'sulle', 'sullo', 'suo',
+      'suoi', 'ti', 'tra', 'tu', 'tua', 'tue', 'tuoi', 'tuo', 'un', 'una',
+      'uno', 'va', 'vanno', 'vedere', 'vengono', 'viene', 'vi', 'voi', 'vostro',
+      'vostra', 'vostre', 'vostri', 'vuole', 'vuoi'
+    ]);
+
+    const ACTION_VERBS_RE = /\b(?:monta(?:re|ndo|to|re)?|mett(?:ere|i|e|iamo|ete|ono|endo|esso)?|cambia(?:re|ndo|to)?|installa(?:re|ndo|to)?|sostitui(?:re|sce|sco|ndo|to)?|ripara(?:re|ndo|to)?|aggiungi(?:ere)?|prend(?:ere|i|e|iamo|ete|ono|endo|eso)?|rifa(?:re|ndo|tto)?|fa(?:re|ndo|tto)?|esegui(?:re|to)?|posa(?:re|ndo|to)?)\b/gi;
+
+    /* =====================================================================
+     * STATO IN MEMORIA DELL'APPLICAZIONE
+     * ===================================================================== */
+    const appState = {
+      activeView: 'home',
+      catalog: [],
+      company: { ...DEFAULT_COMPANY },
+      rates: { ...DEFAULT_RATES },
+      defaultVat: '10',
+      history: [],
+      counter: 1,
+      currentQuote: null
+    };
+
+    const memoryStore = new Map();
+
+    function safeStorageGet(key) {
+      try {
+        if (window.localStorage) {
+          const val = window.localStorage.getItem(key);
+          if (val !== null) return val;
+        }
+      } catch (_) {}
+      return memoryStore.has(key) ? memoryStore.get(key) : null;
+    }
+
+    function safeStorageSet(key, value) {
+      const strVal = String(value);
+      memoryStore.set(key, strVal);
+      try {
+        if (window.localStorage) {
+          window.localStorage.setItem(key, strVal);
+          return true;
+        }
+      } catch (_) {}
+      return false;
+    }
+
+    let recognitionInstance = null;
+    let isRecording = false;
+    let finalTranscriptBuffer = '';
+    let toastTimeoutId = null;
+
+    /* =====================================================================
+     * FUNZIONI DI UTILITÀ GENERALE
+     * ===================================================================== */
+    function generateId(prefix = 'id') {
+      return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function parseNum(val, fallback = 0) {
+      if (typeof val === 'number') return Number.isFinite(val) ? val : fallback;
+      const cleaned = String(val ?? '').replace(',', '.').trim();
+      const n = parseFloat(cleaned);
+      return Number.isFinite(n) ? n : fallback;
+    }
+
+    function round2(num) {
+      return Math.round((parseNum(num, 0) + Number.EPSILON) * 100) / 100;
+    }
+
+    function formatEur(amount) {
+      return `${round2(amount).toFixed(2)} EUR`;
+    }
+
+    function formatDateIt(isoString) {
+      try {
+        const d = isoString ? new Date(isoString) : new Date();
+        if (Number.isNaN(d.getTime())) return '';
+        return d.toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      } catch (_) {
+        return '';
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str);
+    }
+
+    function normalizeText(str) {
+      return String(str ?? '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/['’`]/g, ' ')
+        .replace(/[^a-z0-9\s,.;:!?()-]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function tokenizeWords(str) {
+      const n = normalizeText(str).replace(/[^a-z0-9\s]/g, ' ');
+      return n ? n.split(/\s+/).filter(Boolean) : [];
+    }
+
+    function showToast(message, type = 'info') {
+      const banner = document.getElementById('toast-banner');
+      const inner = document.getElementById('toast-inner');
+      const msgEl = document.getElementById('toast-message');
+      if (!banner || !inner || !msgEl) return;
+
+      msgEl.textContent = message;
+
+      const palette = {
+        success: 'bg-emerald-50 text-emerald-950 border-emerald-400',
+        warn: 'bg-amber-50 text-amber-950 border-amber-400',
+        error: 'bg-red-50 text-red-950 border-red-400',
+        info: 'bg-white text-slate-900 border-slate-300'
+      };
+      inner.className = `rounded-2xl px-4 py-3.5 shadow-xl border-2 flex items-center justify-between gap-3 text-sm font-bold ${palette[type] || palette.info}`;
+      banner.classList.remove('hidden');
+
+      if (toastTimeoutId) clearTimeout(toastTimeoutId);
+      toastTimeoutId = setTimeout(() => {
+        hideToast();
+      }, 3800);
+    }
+
+    function hideToast() {
+      const banner = document.getElementById('toast-banner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    /* =====================================================================
+     * CARICAMENTO E SALVATAGGIO IN LOCALSTORAGE (AVVIO PULITO)
+     * ===================================================================== */
+    function createFreshBlankQuote() {
+      const numStr = `PRV-${String(appState.counter).padStart(3, '0')}`;
+      appState.counter += 1;
+      safeStorageSet(STORAGE_KEYS.COUNTER, String(appState.counter));
+
+      return {
+        id: generateId('prv'),
+        number: numStr,
+        createdAt: new Date().toISOString(),
+        status: 'Bozza',
+        clientName: '',
+        clientAddress: '',
+        validityDays: 30,
+        items: [],
+        discountType: 'eur',
+        discountValue: 0,
+        vatRate: appState.defaultVat || '10',
+        notes: ''
+      };
+    }
+
+    function normalizeCatalogEntry(raw, index = 0) {
+      const unitCandidate = String(raw && raw.unit ? raw.unit : 'intervento').trim().toLowerCase();
+      const validUnit = UNITS_LIST.includes(unitCandidate) ? unitCandidate : 'intervento';
+      return {
+        id: raw && raw.id ? String(raw.id) : `cat-${index + 1}-${generateId('item')}`,
+        name: String(raw && raw.name ? raw.name : '').trim(),
+        unit: validUnit,
+        unitPrice: Math.max(0, round2(parseNum(raw ? raw.unitPrice : 0, 0)))
+      };
+    }
+
+    function loadFromStorage() {
+      try {
+        const rawCatalog = safeStorageGet(STORAGE_KEYS.CATALOG);
+        if (rawCatalog !== null) {
+          const parsed = JSON.parse(rawCatalog);
+          appState.catalog = Array.isArray(parsed)
+            ? parsed.map((item, idx) => normalizeCatalogEntry(item, idx)).filter(x => x.name)
+            : DEFAULT_CATALOG.map(x => ({ ...x }));
+        } else {
+          appState.catalog = DEFAULT_CATALOG.map(x => ({ ...x }));
+          safeStorageSet(STORAGE_KEYS.CATALOG, JSON.stringify(appState.catalog));
+        }
+      } catch (_) {
+        appState.catalog = DEFAULT_CATALOG.map(x => ({ ...x }));
+      }
+
+      try {
+        const rawCompany = safeStorageGet(STORAGE_KEYS.COMPANY);
+        if (rawCompany) {
+          appState.company = { ...DEFAULT_COMPANY, ...JSON.parse(rawCompany) };
+        }
+      } catch (_) {
+        appState.company = { ...DEFAULT_COMPANY };
+      }
+
+      try {
+        const rawRates = safeStorageGet(STORAGE_KEYS.RATES);
+        if (rawRates) {
+          appState.rates = { ...DEFAULT_RATES, ...JSON.parse(rawRates) };
+        }
+      } catch (_) {
+        appState.rates = { ...DEFAULT_RATES };
+      }
+
+      try {
+        const rawVat = safeStorageGet(STORAGE_KEYS.DEFAULT_VAT);
+        if (rawVat !== null && ['0', '10', '22'].includes(String(rawVat))) {
+          appState.defaultVat = String(rawVat);
+        }
+      } catch (_) {
+        appState.defaultVat = '10';
+      }
+
+      try {
+        const rawCounter = parseInt(safeStorageGet(STORAGE_KEYS.COUNTER) || '1', 10);
+        appState.counter = Number.isFinite(rawCounter) && rawCounter >= 1 ? rawCounter : 1;
+      } catch (_) {
+        appState.counter = 1;
+      }
+
+      try {
+        const rawHistory = safeStorageGet(STORAGE_KEYS.HISTORY);
+        if (rawHistory) {
+          const parsedHist = JSON.parse(rawHistory);
+          appState.history = Array.isArray(parsedHist) ? parsedHist : [];
+        } else {
+          appState.history = [];
+        }
+      } catch (_) {
+        appState.history = [];
+      }
+
+      appState.currentQuote = createFreshBlankQuote();
+    }
+
+    function persistCatalog() {
+      safeStorageSet(STORAGE_KEYS.CATALOG, JSON.stringify(appState.catalog));
+    }
+
+    function persistHistory() {
+      safeStorageSet(STORAGE_KEYS.HISTORY, JSON.stringify(appState.history));
+      safeStorageSet(STORAGE_KEYS.COUNTER, String(appState.counter));
+      updateHistoryBadges();
+    }
+
+    function updateHistoryBadges() {
+      const count = Array.isArray(appState.history) ? appState.history.length : 0;
+      const dBadge = document.getElementById('storico-badge-desktop');
+      const mBadge = document.getElementById('storico-badge-mobile');
+      if (dBadge) dBadge.textContent = String(count);
+      if (mBadge) mBadge.textContent = String(count);
+    }
+
+    /* =====================================================================
+     * NAVIGAZIONE TRA VISTE (HOME / LISTINO / STORICO)
+     * ===================================================================== */
+    function switchView(viewName) {
+      const valid = ['home', 'listino', 'storico'].includes(viewName) ? viewName : 'home';
+      appState.activeView = valid;
+
+      document.getElementById('view-home').classList.toggle('hidden', valid !== 'home');
+      document.getElementById('view-listino').classList.toggle('hidden', valid !== 'listino');
+      document.getElementById('view-storico').classList.toggle('hidden', valid !== 'storico');
+
+      document.querySelectorAll('.nav-btn-desktop').forEach(btn => {
+        const isActive = btn.id === `nav-desktop-${valid}`;
+        btn.className = isActive
+          ? 'nav-btn-desktop px-4 py-2.5 rounded-xl text-sm font-extrabold transition min-h-[44px] flex items-center gap-2 cursor-pointer bg-[#EA580C] text-white shadow-sm'
+          : 'nav-btn-desktop px-4 py-2.5 rounded-xl text-sm font-bold transition min-h-[44px] flex items-center gap-2 cursor-pointer text-slate-200 hover:bg-slate-800';
+      });
+
+      document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
+        const isActive = btn.id === `nav-mobile-${valid}`;
+        btn.className = isActive
+          ? 'nav-btn-mobile min-h-[54px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-xs font-extrabold transition cursor-pointer bg-orange-50 text-[#EA580C]'
+          : 'nav-btn-mobile min-h-[54px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-xs font-bold transition cursor-pointer text-slate-600 hover:bg-slate-50';
+      });
+
+      if (valid === 'home') {
+        renderQuoteEditor();
+      } else if (valid === 'listino') {
+        renderListinoView();
+      } else if (valid === 'storico') {
+        renderHistoryView();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* =====================================================================
+     * DETTATURA VOCALE IN ITALIANO (WEB SPEECH API)
+     * ===================================================================== */
+    function setSpeechStatus(state, text, interim = '') {
+      const dot = document.getElementById('speech-dot');
+      const statusText = document.getElementById('speech-status-text');
+      const interimEl = document.getElementById('speech-interim-text');
+      const btn = document.getElementById('btn-record-voice');
+      const label = document.getElementById('btn-record-label');
+
+      if (statusText) statusText.textContent = text;
+      if (interimEl) {
+        if (interim) {
+          interimEl.textContent = `Sto ascoltando: "${interim}"`;
+          interimEl.classList.remove('hidden');
+        } else {
+          interimEl.textContent = '';
+          interimEl.classList.add('hidden');
+        }
+      }
+
+      if (dot) {
+        dot.className = 'w-2.5 h-2.5 rounded-full shrink-0 ' + (
+          state === 'recording' ? 'bg-red-600 animate-ping' :
+          state === 'error' ? 'bg-amber-500' : 'bg-emerald-500'
+        );
+      }
+
+      if (btn && label) {
+        if (state === 'recording') {
+          btn.classList.add('mic-recording', 'bg-red-600', 'hover:bg-red-700');
+          btn.classList.remove('bg-[#EA580C]', 'hover:bg-[#C2410C]');
+          label.textContent = 'Ferma registrazione';
+        } else {
+          btn.classList.remove('mic-recording', 'bg-red-600', 'hover:bg-red-700');
+          btn.classList.add('bg-[#EA580C]', 'hover:bg-[#C2410C]');
+          label.textContent = 'Registra vocale';
+        }
+      }
+    }
+
+    function toggleVoiceRecording() {
+      if (isRecording) {
+        stopVoiceRecording();
+        return;
+      }
+
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        setSpeechStatus(
+          'error',
+          'Il tasto Registra vocale non è supportato in questa vista iPhone: tocca Scrivi / Detta da tastiera e usa il microfono sulla tastiera dell’iPhone.'
+        );
+        focusDictationForMobileKeyboard();
+        return;
+      }
+
+      try {
+        const textarea = document.getElementById('dictation-textarea');
+        finalTranscriptBuffer = textarea ? textarea.value.trim() : '';
+
+        recognitionInstance = new SpeechRec();
+        recognitionInstance.lang = 'it-IT';
+        recognitionInstance.interimResults = true;
+        recognitionInstance.continuous = true;
+        recognitionInstance.maxAlternatives = 1;
+
+        recognitionInstance.onstart = () => {
+          isRecording = true;
+          setSpeechStatus('recording', 'Ascolto attivo in italiano... Parla naturalmente, poi tocca Ferma registrazione.');
+        };
+
+        recognitionInstance.onresult = (event) => {
+          let interim = '';
+          let newFinal = '';
+
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const transcript = event.results[i][0] ? event.results[i][0].transcript : '';
+            if (event.results[i].isFinal) {
+              newFinal += transcript + ' ';
+            } else {
+              interim += transcript;
+            }
+          }
+
+          if (newFinal.trim()) {
+            finalTranscriptBuffer = `${finalTranscriptBuffer} ${newFinal.trim()}`.trim();
+            if (textarea) {
+              textarea.value = finalTranscriptBuffer;
+            }
+          }
+
+          setSpeechStatus(
+            'recording',
+            'Ascolto attivo... Stiamo trascrivendo la tua voce.',
+            interim.trim()
+          );
+        };
+
+        recognitionInstance.onerror = (event) => {
+          isRecording = false;
+          const errCode = event && event.error ? event.error : 'unknown';
+          let humanMsg = 'Microfono interrotto. Puoi riprovare o scrivere direttamente nel campo testo.';
+          if (errCode === 'not-allowed' || errCode === 'permission-denied') {
+            humanMsg = 'Permesso microfono negato o bloccato dal contesto. Consenti il microfono o usa il microfono della tastiera.';
+          } else if (errCode === 'no-speech') {
+            humanMsg = 'Nessuna voce rilevata. Tocca Registra vocale e riprova.';
+          } else if (errCode === 'audio-capture') {
+            humanMsg = 'Nessun microfono disponibile su questo dispositivo.';
+          } else if (errCode === 'network') {
+            humanMsg = 'Errore di rete durante il riconoscimento vocale: scrivi o usa la tastiera.';
+          }
+          setSpeechStatus('error', humanMsg);
+          showToast(humanMsg, 'warn');
+        };
+
+        recognitionInstance.onend = () => {
+          const wasRecording = isRecording;
+          isRecording = false;
+          if (wasRecording) {
+            setSpeechStatus('idle', 'Registrazione completata. Controlla il testo o premi Genera preventivo.');
+          }
+        };
+
+        recognitionInstance.start();
+      } catch (_) {
+        isRecording = false;
+        setSpeechStatus('error', 'Impossibile avviare il microfono. Puoi scrivere o usare la tastiera del telefono.');
+        showToast('Impossibile avviare la registrazione vocale.', 'warn');
+      }
+    }
+
+    function stopVoiceRecording() {
+      isRecording = false;
+      try {
+        if (recognitionInstance) {
+          recognitionInstance.stop();
+        }
+      } catch (_) {}
+      setSpeechStatus('idle', 'Registrazione fermata. Controlla il testo o premi Genera preventivo.');
+    }
+
+    function clearDictationText() {
+      if (isRecording) stopVoiceRecording();
+      finalTranscriptBuffer = '';
+      const ta = document.getElementById('dictation-textarea');
+      if (ta) {
+        ta.value = '';
+        ta.focus();
+      }
+      setSpeechStatus('idle', 'Campo testo svuotato. Pronto per una nuova dettatura o scrittura.');
+    }
+
+    /* =====================================================================
+     * MOTORE DI ANALISI LINGUISTICA ITALIANA E RICONOSCIMENTO LISTINO
+     * ===================================================================== */
+    function parseQuantityToken(token) {
+      if (!token) return null;
+      const clean = String(token).toLowerCase().replace(',', '.').trim();
+      if (ITALIAN_NUMBER_WORDS[clean] !== undefined) {
+        return ITALIAN_NUMBER_WORDS[clean];
+      }
+      if (/^\d+(\.\d+)?$/.test(clean)) {
+        const n = parseFloat(clean);
+        if (Number.isFinite(n) && n > 0 && n <= 9999) return n;
+      }
+      return null;
+    }
+
+    function extractQuantityNearPosition(normText, startIdx, endIdx) {
+      const before = normText.slice(Math.max(0, startIdx - 28), startIdx);
+      const after = normText.slice(endIdx, Math.min(normText.length, endIdx + 20));
+
+      const beforeTokens = before.trim().split(/\s+/).filter(Boolean);
+      for (let i = beforeTokens.length - 1; i >= Math.max(0, beforeTokens.length - 3); i--) {
+        const q = parseQuantityToken(beforeTokens[i]);
+        if (q !== null) return q;
+      }
+
+      const afterTokens = after.trim().split(/\s+/).filter(Boolean);
+      for (let i = 0; i < Math.min(2, afterTokens.length); i++) {
+        const q = parseQuantityToken(afterTokens[i]);
+        if (q !== null) return q;
+      }
+
+      return 1;
+    }
+
+    function extractClientAndAddress(rawText) {
+      const text = String(rawText ?? '').trim();
+      let clientName = '';
+      let clientAddress = '';
+
+      const addrMatch = text.match(
+        /\b(via|viale|piazza|piazzale|corso|vicolo|largo|strada|contrada|localita|località|frazione)\s+([A-Za-zÀ-ÿ0-9'’.\-\s]{2,55}?)(?=(?:\s+(?:devo|devi|dobbiamo|voglio|vorrei|fare|rifare|montare|mettere|cambiare|installare|sostituire|riparare|aggiungere|prendere|con|e|ed|poi|piu|più|anche|oltre|inoltre|box|doccia|doccino|lavandino|bidet|tubature|tubatura|tubi)\b|[.,;!?]|$))/i
+      );
+
+      if (addrMatch) {
+        const prefix = addrMatch[1].charAt(0).toUpperCase() + addrMatch[1].slice(1).toLowerCase();
+        const rest = addrMatch[2].replace(/\s+/g, ' ').trim();
+        clientAddress = `${prefix} ${rest}`;
+      }
+
+      const clientPatterns = [
+        /(?:per\s+(?:il\s+signore|la\s+signora|il\s+sig\.?|la\s+sig\.ra|cliente)?\s*)([A-ZÀ-ÖØ-Ý][a-zà-öø-ý']+(?:\s+[A-ZÀ-ÖØ-Ý][a-zà-öø-ý']+){1,2})(?=\s+(?:che\s+(?:vive|abita|sta)|di|in|a|al|alla|via|viale|piazza|corso|devo|devi|dobbiamo|voglio|vorrei|fare|rifare|montare|mettere|cambiare|installare|sostituire|box|doccia|doccino|lavandino|bidet|tubature|tubatura|tubi)|[.,;!?]|$)/,
+        /(?:cliente|signore|signora|sig\.?|sig\.ra)\s+([A-ZÀ-ÖØ-Ý][a-zà-öø-ý']+(?:\s+[A-ZÀ-ÖØ-Ý][a-zà-öø-ý']+){0,2})(?=\s+(?:che\s+(?:vive|abita|sta)|di|in|a|al|alla|via|viale|piazza|corso|devo|devi|dobbiamo|voglio|vorrei|fare|rifare|montare|mettere|cambiare|installare|sostituire|box|doccia|doccino|lavandino|bidet|tubature|tubatura|tubi)|[.,;!?]|$)/i
+      ];
+
+      for (const pat of clientPatterns) {
+        const m = text.match(pat);
+        if (m && m[1]) {
+          const candidate = m[1].trim();
+          const lowerCand = candidate.toLowerCase();
+          if (
+            !lowerCand.startsWith('via ') &&
+            !lowerCand.startsWith('viale ') &&
+            !lowerCand.startsWith('piazza ') &&
+            !lowerCand.startsWith('corso ') &&
+            !['box doccia', 'doccino doccia', 'lavandino', 'bidet', 'tubature'].includes(lowerCand)
+          ) {
+            clientName = candidate
+              .split(/\s+/)
+              .map(w => w.charAt(0).toUpperCase() + w.slice(1))
+              .join(' ');
+            break;
+          }
+        }
+      }
+
+      if (!clientName && clientAddress) {
+        const idx = text.toLowerCase().indexOf(clientAddress.toLowerCase());
+        if (idx > 0) {
+          const beforeAddr = text.slice(0, idx).trim();
+          const m = beforeAddr.match(/([A-ZÀ-ÖØ-Ý][a-zà-öø-ý']+(?:\s+[A-ZÀ-ÖØ-Ý][a-zà-öø-ý']+){1,2})\s+(?:che\s+(?:vive|abita|sta)|di|in|a|al|alla)?\s*$/);
+          if (m && m[1]) {
+            clientName = m[1].trim();
+          }
+        }
+      }
+
+      if (!clientName) {
+        const leadingName = text.match(/^\s*([A-ZÀ-ÖØ-Ý][a-zà-öø-ý']+(?:\s+[A-ZÀ-ÖØ-Ý][a-zà-öø-ý']+){1,2})\b/);
+        if (leadingName && leadingName[1]) {
+          const candWords = leadingName[1].toLowerCase().split(/\s+/);
+          const blocked = new Set(['box', 'doccia', 'doccino', 'lavandino', 'bidet', 'tubature', 'tubatura', 'tubi', 'bagno', 'nuove', 'rifacimento', 'via', 'viale', 'piazza', 'corso']);
+          if (!candWords.some(w => blocked.has(w))) {
+            clientName = leadingName[1].trim();
+          }
+        }
+      }
+
+      return { clientName, clientAddress };
+    }
+
+    function getMatchRulesForCatalogItem(catalogItem) {
+      const normName = normalizeText(catalogItem.name);
+      const exactPatterns = [];
+      const fallbackPatterns = [];
+
+      if (normName === 'box doccia') {
+        exactPatterns.push(/\bbox\s+doccia(?:e|i)?\b/g);
+        fallbackPatterns.push(/\bbox(?:\s+doccia)?\b/g);
+      } else if (normName === 'doccino doccia') {
+        exactPatterns.push(/\bdoccino\s+(?:da\s+|per\s+|a\s+)?doccia\b/g);
+        exactPatterns.push(/\bdoccini\s+(?:da\s+|per\s+|a\s+)?doccia\b/g);
+        fallbackPatterns.push(/\bdoccin[oa]\b/g);
+        fallbackPatterns.push(/\bdoccin[ie]\b/g);
+      } else if (normName === 'lavandino') {
+        exactPatterns.push(/\blavandin[oi]\b/g);
+        fallbackPatterns.push(/\blavabo\b/g, /\blavabi\b/g);
+      } else if (normName === 'bidet') {
+        exactPatterns.push(/\bbidet\b/g);
+      } else if (normName.includes('tubatur')) {
+        exactPatterns.push(/\brifacimento\s+tubatur[ae]\s+(?:bagno\s+)?nuov[ae]\b/g);
+        exactPatterns.push(/\btubatur[ae]\s+(?:bagno\s+)?nuov[ae]\b/g);
+        fallbackPatterns.push(/\btubatur[ae]\b/g);
+        fallbackPatterns.push(/\btub[oi]\b/g);
+      } else {
+        const words = tokenizeWords(normName).filter(w => !FILLER_WORDS.has(w) && w.length >= 2);
+        if (words.length > 0) {
+          const escaped = words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+          exactPatterns.push(new RegExp(`\\b${escaped.join('\\s+(?:[a-z0-9]+\\s+){0,2}')}\\b`, 'g'));
+          const longest = [...escaped].sort((a, b) => b.length - a.length)[0];
+          if (longest && longest.length >= 4) {
+            fallbackPatterns.push(new RegExp(`\\b${longest}[a-z]*\\b`, 'g'));
+          }
+        }
+      }
+
+      return { exactPatterns, fallbackPatterns };
+    }
+
+    function rangesOverlap(aStart, aEnd, bStart, bEnd) {
+      return Math.max(aStart, bStart) < Math.min(aEnd, bEnd);
+    }
+
+    function extractItemsFromText(rawText) {
+      const text = String(rawText ?? '').trim();
+      if (!text) return [];
+
+      const normText = normalizeText(text);
+      const matchedItems = [];
+      const claimedRanges = [];
+      const claimedCatalogIds = new Set();
+
+      const sortedCatalog = [...appState.catalog].sort((a, b) => normalizeText(b.name).length - normalizeText(a.name).length);
+
+      for (const catItem of sortedCatalog) {
+        const rules = getMatchRulesForCatalogItem(catItem);
+        const foundForThisItem = [];
+
+        for (const pat of rules.exactPatterns) {
+          pat.lastIndex = 0;
+          let m;
+          while ((m = pat.exec(normText)) !== null) {
+            const start = m.index;
+            const end = start + m[0].length;
+            if (!claimedRanges.some(r => rangesOverlap(start, end, r.start, r.end))) {
+              foundForThisItem.push({ start, end });
+              claimedRanges.push({ start, end });
+            }
+          }
+        }
+
+        if (foundForThisItem.length > 0) {
+          let totalQty = 0;
+          for (const occ of foundForThisItem) {
+            totalQty += extractQuantityNearPosition(normText, occ.start, occ.end);
+          }
+          claimedCatalogIds.add(catItem.id);
+          matchedItems.push({
+            id: generateId('item'),
+            description: catItem.name,
+            unit: catItem.unit || 'intervento',
+            quantity: Math.max(1, round2(totalQty)),
+            unitPrice: round2(parseNum(catItem.unitPrice, 0)),
+            missingPrice: false
+          });
+        }
+      }
+
+      for (const catItem of sortedCatalog) {
+        if (claimedCatalogIds.has(catItem.id)) continue;
+        const rules = getMatchRulesForCatalogItem(catItem);
+        const foundFallback = [];
+
+        for (const pat of rules.fallbackPatterns) {
+          pat.lastIndex = 0;
+          let m;
+          while ((m = pat.exec(normText)) !== null) {
+            const start = m.index;
+            const end = start + m[0].length;
+            if (!claimedRanges.some(r => rangesOverlap(start, end, r.start, r.end))) {
+              foundFallback.push({ start, end });
+              claimedRanges.push({ start, end });
+            }
+          }
+        }
+
+        if (foundFallback.length > 0) {
+          let totalQty = 0;
+          for (const occ of foundFallback) {
+            totalQty += extractQuantityNearPosition(normText, occ.start, occ.end);
+          }
+          claimedCatalogIds.add(catItem.id);
+          matchedItems.push({
+            id: generateId('item'),
+            description: catItem.name,
+            unit: catItem.unit || 'intervento',
+            quantity: Math.max(1, round2(totalQty)),
+            unitPrice: round2(parseNum(catItem.unitPrice, 0)),
+            missingPrice: false
+          });
+        }
+      }
+
+      let residualText = normText;
+      const sortedRanges = [...claimedRanges].sort((a, b) => b.start - a.start);
+      for (const r of sortedRanges) {
+        residualText = residualText.slice(0, r.start) + ' ' + residualText.slice(r.end);
+      }
+
+      const { clientName, clientAddress } = extractClientAndAddress(rawText);
+      if (clientName) {
+        for (const w of tokenizeWords(clientName)) {
+          residualText = residualText.replace(new RegExp(`\\b${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'g'), ' ');
+        }
+      }
+      if (clientAddress) {
+        for (const w of tokenizeWords(clientAddress)) {
+          residualText = residualText.replace(new RegExp(`\\b${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'g'), ' ');
+        }
+      }
+
+      residualText = residualText
+        .replace(ACTION_VERBS_RE, ' ')
+        .replace(/\b(?:un|uno|una|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|\d+)\b/g, ' ');
+
+      const segments = residualText.split(/(?:[,.;:!?]+|\b(?:e|ed|poi|piu|più|anche|oltre|inoltre)\b)/g);
+
+      for (const seg of segments) {
+        const cleanedTokens = tokenizeWords(seg).filter(tok => !FILLER_WORDS.has(tok) && tok.length >= 3);
+        if (cleanedTokens.length >= 1 && matchedItems.length === 0) {
+          const label = cleanedTokens
+            .slice(0, 5)
+            .map(w => w.charAt(0).toUpperCase() + w.slice(1))
+            .join(' ');
+          matchedItems.push({
+            id: generateId('item'),
+            description: label,
+            unit: 'intervento',
+            quantity: 1,
+            unitPrice: 0.00,
+            missingPrice: true
+          });
+          break;
+        }
+      }
+
+      return matchedItems;
+    }
+
+    function generateQuoteFromText() {
+      const textarea = document.getElementById('dictation-textarea');
+      const rawText = textarea ? textarea.value.trim() : '';
+
+      if (!rawText) {
+        showToast('Scrivi o registra prima il testo del lavoro.', 'warn');
+        if (textarea) textarea.focus();
+        return;
+      }
+
+      const q = getQuote();
+      const { clientName, clientAddress } = extractClientAndAddress(rawText);
+      const extractedItems = extractItemsFromText(rawText);
+
+      if (clientName) q.clientName = clientName;
+      if (clientAddress) q.clientAddress = clientAddress;
+
+      if (extractedItems.length > 0) {
+        q.items = extractedItems;
+      } else {
+        q.items = [
+          {
+            id: generateId('item'),
+            description: rawText.slice(0, 80),
+            unit: 'intervento',
+            quantity: 1,
+            unitPrice: 0.00,
+            missingPrice: true
+          }
+        ];
+      }
+
+      renderQuoteEditor();
+      saveCurrentQuoteToHistory(false);
+
+      const hasMissing = q.items.some(it => parseNum(it.unitPrice, 0) <= 0);
+      if (hasMissing) {
+        showToast('Preventivo creato: completa in giallo il prezzo delle voci non a listino.', 'warn');
+      } else {
+        showToast(`Preventivo creato con ${q.items.length} ${q.items.length === 1 ? 'voce' : 'voci'} dal listino!`, 'success');
+      }
+
+      const editorEl = document.getElementById('quote-editor-section');
+      if (editorEl) {
+        editorEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    /* =====================================================================
+     * CALCOLI, EDITOR PREVENTIVO, STORICO, PDF E WHATSAPP
+     * ===================================================================== */
+    function getQuote() {
+      if (!appState.currentQuote) {
+        appState.currentQuote = createFreshBlankQuote();
+      }
+      return appState.currentQuote;
+    }
+
+    function computeTotals(quote) {
+      const items = Array.isArray(quote.items) ? quote.items : [];
+      const subtotal = round2(
+        items.reduce((sum, item) => sum + (Math.max(0, parseNum(item.quantity, 0)) * Math.max(0, parseNum(item.unitPrice, 0))), 0)
+      );
+
+      const discVal = Math.max(0, parseNum(quote.discountValue, 0));
+      let discountAmount = 0;
+      if (quote.discountType === 'pct') {
+        discountAmount = round2(subtotal * (Math.min(100, discVal) / 100));
+      } else {
+        discountAmount = round2(Math.min(subtotal, discVal));
+      }
+
+      const taxable = round2(Math.max(0, subtotal - discountAmount));
+      const vatPct = Math.max(0, parseNum(quote.vatRate, 10));
+      const vatAmount = round2(taxable * (vatPct / 100));
+      const total = round2(taxable + vatAmount);
+
+      return { subtotal, discountAmount, taxable, vatAmount, total };
+    }
+
+    function renderQuoteEditor() {
+      const q = getQuote();
+
+      document.getElementById('quote-editor-title').textContent = `Preventivo #${q.number}`;
+      document.getElementById('quote-created-meta').textContent =
+        `Data: ${formatDateIt(q.createdAt)} • Validità: ${q.validityDays || 30} giorni`;
+      document.getElementById('quote-status-select').value = q.status || 'Bozza';
+      document.getElementById('client-name-input').value = q.clientName || '';
+      document.getElementById('client-address-input').value = q.clientAddress || '';
+      document.getElementById('quote-validity-input').value = q.validityDays || 30;
+      document.getElementById('quote-discount-value').value = q.discountValue || 0;
+      document.getElementById('quote-vat-select').value = String(q.vatRate ?? appState.defaultVat ?? '10');
+      document.getElementById('quote-notes-input').value = q.notes || '';
+
+      setDiscountButtons(q.discountType || 'eur');
+      renderQuoteItems();
+      updateTotalsDisplay();
+    }
+
+    function renderQuoteItems() {
+      const q = getQuote();
+      const container = document.getElementById('quote-items-container');
+      container.innerHTML = '';
+
+      const items = Array.isArray(q.items) ? q.items : [];
+      let anyMissing = false;
+
+      if (items.length === 0) {
+        container.innerHTML =
+          '<p class="text-sm text-slate-500 bg-slate-50 border border-slate-200 rounded-2xl p-4">Nessuna voce inserita. Dettale o scrivile sopra e premi <strong>Genera preventivo</strong>, oppure tocca <strong>Aggiungi riga</strong>.</p>';
+        const alertBox = document.getElementById('missing-prices-alert');
+        if (alertBox) alertBox.classList.add('hidden');
+        return;
+      }
+
+      items.forEach((item, idx) => {
+        const qty = Math.max(0, parseNum(item.quantity, 0));
+        const price = Math.max(0, parseNum(item.unitPrice, 0));
+        const isMissing = price <= 0;
+        if (isMissing) anyMissing = true;
+        const lineTotal = round2(qty * price);
+
+        const card = document.createElement('div');
+        card.className = isMissing
+          ? 'rounded-2xl p-4 bg-amber-100/90 border-2 border-amber-400 space-y-3 transition'
+          : 'rounded-2xl p-4 bg-slate-50 border-2 border-slate-200 space-y-3 transition';
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Voce #${idx + 1}</span>
+              ${
+                isMissing
+                  ? '<span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-amber-400 text-amber-950">Inserisci prezzo</span>'
+                  : ''
+              }
+            </div>
+
+            <button
+              type="button"
+              onclick="removeQuoteItem('${item.id}')"
+              class="min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 transition cursor-pointer"
+            >
+              Rimuovi
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+            <div class="sm:col-span-5">
+              <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Descrizione</label>
+              <input
+                type="text"
+                value="${escapeAttr(item.description)}"
+                oninput="updateQuoteItemField('${item.id}', 'description', this.value)"
+                class="w-full min-h-[44px] px-3 py-2 rounded-xl border-2 border-slate-300 focus:border-[#EA580C] outline-none bg-white text-sm sm:text-base font-bold text-slate-900"
+              />
+            </div>
+
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Unità</label>
+              <select
+                onchange="updateQuoteItemField('${item.id}', 'unit', this.value)"
+                class="w-full min-h-[44px] px-2.5 py-2 rounded-xl border-2 border-slate-300 focus:border-[#EA580C] outline-none bg-white text-sm font-bold text-slate-900"
+              >
+                ${UNITS_LIST.map(u => `<option value="${u}" ${item.unit === u ? 'selected' : ''}>${u}</option>`).join('')}
+              </select>
+            </div>
+
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Q.tà</label>
+              <input
+                type="number"
+                min="0"
+                step="0.5"
+                value="${qty}"
+                oninput="updateQuoteItemField('${item.id}', 'quantity', this.value)"
+                class="w-full min-h-[44px] px-3 py-2 rounded-xl border-2 border-slate-300 focus:border-[#EA580C] outline-none bg-white text-sm sm:text-base font-bold text-slate-900"
+              />
+            </div>
+
+            <div class="sm:col-span-3">
+              <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Prezzo unit. (EUR)</label>
+              <input
+                type="number"
+                min="0"
+                step="0.5"
+                value="${price}"
+                oninput="updateQuoteItemField('${item.id}', 'unitPrice', this.value)"
+                class="w-full min-h-[44px] px-3 py-2 rounded-xl border-2 ${isMissing ? 'border-amber-500 bg-amber-50' : 'border-slate-300 bg-white'} focus:border-[#EA580C] outline-none text-sm sm:text-base font-extrabold text-slate-900"
+              />
+            </div>
+          </div>
+
+          <div class="flex items-center justify-end pt-1 border-t border-slate-200/80 text-sm">
+            <span class="text-slate-600 mr-2 font-semibold">Totale riga:</span>
+            <span class="font-extrabold text-slate-900">${formatEur(lineTotal)}</span>
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+
+      const alertBox = document.getElementById('missing-prices-alert');
+      if (alertBox) alertBox.classList.toggle('hidden', !anyMissing);
+    }
+
+    function updateTotalsDisplay() {
+      const q = getQuote();
+      const t = computeTotals(q);
+
+      document.getElementById('summary-subtotal').textContent = formatEur(t.subtotal);
+
+      const discRow = document.getElementById('summary-discount-row');
+      const discLabel = document.getElementById('summary-discount-label');
+      const discAmount = document.getElementById('summary-discount-amount');
+      if (t.discountAmount > 0) {
+        discRow.classList.remove('hidden');
+        discLabel.textContent = q.discountType === 'pct' ? `Sconto (${q.discountValue}%)` : 'Sconto';
+        discAmount.textContent = `-${formatEur(t.discountAmount)}`;
+      } else {
+        discRow.classList.add('hidden');
+      }
+
+      document.getElementById('summary-taxable').textContent = formatEur(t.taxable);
+      const vatPct = Math.max(0, parseNum(q.vatRate, 10));
+      document.getElementById('summary-vat-label').textContent = vatPct === 0 ? 'IVA (Esente)' : `IVA (${vatPct}%)`;
+      document.getElementById('summary-vat-amount').textContent = formatEur(t.vatAmount);
+      document.getElementById('summary-total').textContent = formatEur(t.total);
+    }
+
+    function setDiscountButtons(type) {
+      const eurBtn = document.getElementById('discount-type-eur');
+      const pctBtn = document.getElementById('discount-type-pct');
+      if (!eurBtn || !pctBtn) return;
+
+      const isPct = type === 'pct';
+      eurBtn.className = !isPct
+        ? 'px-2.5 py-1 rounded-md bg-[#0F172A] text-white transition cursor-pointer'
+        : 'px-2.5 py-1 rounded-md text-slate-700 hover:bg-slate-100 transition cursor-pointer';
+      pctBtn.className = isPct
+        ? 'px-2.5 py-1 rounded-md bg-[#0F172A] text-white transition cursor-pointer'
+        : 'px-2.5 py-1 rounded-md text-slate-700 hover:bg-slate-100 transition cursor-pointer';
+    }
+
+    function setDiscountType(type) {
+      const q = getQuote();
+      q.discountType = type === 'pct' ? 'pct' : 'eur';
+      setDiscountButtons(q.discountType);
+      updateTotalsDisplay();
+      saveCurrentQuoteToHistory(false);
+    }
+
+    function updateDiscountAndRecalculate() {
+      const q = getQuote();
+      const valInput = document.getElementById('quote-discount-value');
+      q.discountValue = Math.max(0, round2(parseNum(valInput ? valInput.value : 0, 0)));
+      updateTotalsDisplay();
+      saveCurrentQuoteToHistory(false);
+    }
+
+    function updateVatAndRecalculate() {
+      const q = getQuote();
+      const vatSel = document.getElementById('quote-vat-select');
+      q.vatRate = vatSel ? String(vatSel.value) : '10';
+      updateTotalsDisplay();
+      saveCurrentQuoteToHistory(false);
+    }
+
+    function updateQuoteMetaAndSave() {
+      const q = getQuote();
+      q.status = document.getElementById('quote-status-select').value || 'Bozza';
+      q.clientName = document.getElementById('client-name-input').value.trim();
+      q.clientAddress = document.getElementById('client-address-input').value.trim();
+      q.validityDays = Math.max(1, parseInt(document.getElementById('quote-validity-input').value || '30', 10) || 30);
+      q.notes = document.getElementById('quote-notes-input').value;
+
+      document.getElementById('quote-created-meta').textContent =
+        `Data: ${formatDateIt(q.createdAt)} • Validità: ${q.validityDays} giorni`;
+
+      saveCurrentQuoteToHistory(false);
+    }
+
+    function addQuoteItem() {
+      const q = getQuote();
+      if (!Array.isArray(q.items)) q.items = [];
+      q.items.push({
+        id: generateId('item'),
+        description: '',
+        unit: 'intervento',
+        quantity: 1,
+        unitPrice: 0.00,
+        missingPrice: true
+      });
+      renderQuoteItems();
+      updateTotalsDisplay();
+      saveCurrentQuoteToHistory(false);
+    }
+
+    function removeQuoteItem(itemId) {
+      const q = getQuote();
+      q.items = (q.items || []).filter(it => it.id !== itemId);
+      renderQuoteItems();
+      updateTotalsDisplay();
+      saveCurrentQuoteToHistory(false);
+    }
+
+    function updateQuoteItemField(itemId, field, rawVal) {
+      const q = getQuote();
+      const item = (q.items || []).find(it => it.id === itemId);
+      if (!item) return;
+
+      if (field === 'quantity') {
+        item.quantity = Math.max(0, parseNum(rawVal, 0));
+      } else if (field === 'unitPrice') {
+        item.unitPrice = Math.max(0, round2(parseNum(rawVal, 0)));
+        item.missingPrice = item.unitPrice <= 0;
+      } else {
+        item[field] = rawVal;
+      }
+
+      updateTotalsDisplay();
+      saveCurrentQuoteToHistory(false);
+
+      if (field === 'unitPrice') {
+        const alertBox = document.getElementById('missing-prices-alert');
+        const anyMissing = (q.items || []).some(i => parseNum(i.unitPrice, 0) <= 0);
+        if (alertBox) alertBox.classList.toggle('hidden', !anyMissing);
+      }
+    }
+
+    function saveCurrentQuoteToHistory(notifyUser = true) {
+      const q = getQuote();
+      const snapshot = JSON.parse(JSON.stringify(q));
+      const idx = appState.history.findIndex(h => h.id === snapshot.id);
+      if (idx >= 0) {
+        appState.history[idx] = snapshot;
+      } else {
+        appState.history.unshift(snapshot);
+      }
+      persistHistory();
+      if (notifyUser) {
+        showToast(`Preventivo #${snapshot.number} salvato nello Storico.`, 'success');
+      }
+    }
+
+    function deleteQuoteFromHistory(quoteId) {
+      appState.history = appState.history.filter(h => h.id !== quoteId);
+      if (appState.currentQuote && appState.currentQuote.id === quoteId) {
+        appState.currentQuote = createFreshBlankQuote();
+        if (appState.activeView === 'home') renderQuoteEditor();
+      }
+      persistHistory();
+      renderHistoryView();
+      showToast('Preventivo eliminato.', 'info');
+    }
+
+    function preparePrintableQuote() {
+      const q = getQuote();
+      const t = computeTotals(q);
+      const c = appState.company || {};
+
+      const logoEl = document.getElementById('pdf-company-logo');
+      if (c.logoDataUrl) {
+        logoEl.src = c.logoDataUrl;
+        logoEl.classList.remove('hidden');
+      } else {
+        logoEl.src = '';
+        logoEl.classList.add('hidden');
+      }
+
+      document.getElementById('pdf-company-name').textContent = c.name || 'Azienda';
+      document.getElementById('pdf-company-vat').textContent = c.vat ? `P.IVA: ${c.vat}` : '';
+      const contacts = [c.phone ? `Tel: ${c.phone}` : '', c.email ? `Email: ${c.email}` : ''].filter(Boolean).join(' • ');
+      document.getElementById('pdf-company-contacts').textContent = contacts;
+
+      document.getElementById('pdf-quote-number').textContent = `#${q.number}`;
+      document.getElementById('pdf-quote-date').textContent = `Data: ${formatDateIt(q.createdAt)}`;
+      document.getElementById('pdf-quote-validity').textContent = `Validità: ${q.validityDays || 30} giorni`;
+
+      document.getElementById('pdf-client-name').textContent = q.clientName || 'Cliente non indicato';
+      document.getElementById('pdf-client-address').textContent = q.clientAddress || '';
+
+      const tbody = document.getElementById('pdf-items-tbody');
+      tbody.innerHTML = '';
+      (q.items || []).forEach(it => {
+        const qty = Math.max(0, parseNum(it.quantity, 0));
+        const price = Math.max(0, parseNum(it.unitPrice, 0));
+        const rowTot = round2(qty * price);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="py-2.5 pr-3 font-medium text-slate-900">${escapeHtml(it.description || 'Voce')}</td>
+          <td class="py-2.5 px-2 text-center text-slate-600">${escapeHtml(it.unit || 'intervento')}</td>
+          <td class="py-2.5 px-2 text-right text-slate-900">${qty}</td>
+          <td class="py-2.5 px-2 text-right text-slate-900">${formatEur(price)}</td>
+          <td class="py-2.5 pl-2 text-right font-bold text-slate-900">${formatEur(rowTot)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById('pdf-subtotal').textContent = formatEur(t.subtotal);
+      const discRow = document.getElementById('pdf-discount-row');
+      if (t.discountAmount > 0) {
+        discRow.classList.remove('hidden');
+        document.getElementById('pdf-discount-label').textContent =
+          q.discountType === 'pct' ? `Sconto (${q.discountValue}%)` : 'Sconto';
+        document.getElementById('pdf-discount-amount').textContent = `-${formatEur(t.discountAmount)}`;
+      } else {
+        discRow.classList.add('hidden');
+      }
+
+      document.getElementById('pdf-taxable').textContent = formatEur(t.taxable);
+      const vatPct = Math.max(0, parseNum(q.vatRate, 10));
+      document.getElementById('pdf-vat-label').textContent = vatPct === 0 ? 'IVA (Esente)' : `IVA (${vatPct}%)`;
+      document.getElementById('pdf-vat-amount').textContent = formatEur(t.vatAmount);
+      document.getElementById('pdf-total').textContent = formatEur(t.total);
+      document.getElementById('pdf-notes').textContent = q.notes || '';
+    }
+
+    function downloadQuotePdf() {
+      const btn = document.getElementById('btn-download-pdf');
+      const label = document.getElementById('btn-download-pdf-label');
+      const originalText = label ? label.textContent : 'Scarica PDF';
+
+      if (btn) {
+        btn.disabled = true;
+        btn.classList.add('opacity-80');
+      }
+      if (label) label.textContent = 'Sto scaricando...';
+
+      const resetButtonState = (nextLabel) => {
+        if (label) label.textContent = nextLabel || originalText;
+        if (btn) {
+          btn.disabled = false;
+          btn.classList.remove('opacity-80');
+        }
+        if (nextLabel) {
+          setTimeout(() => {
+            if (label) label.textContent = originalText;
+          }, 1600);
+        }
+      };
+
+      try {
+        saveCurrentQuoteToHistory(false);
+        const q = getQuote();
+        const t = computeTotals(q);
+        const pdfBytes = buildRealPdfDocument(q, t, appState.company);
+        const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+        const url = URL.createObjectURL(blob);
+        const safeNum = String(q.number || 'Preventivo').replace(/[^A-Za-z0-9_-]/g, '_');
+        const filename = `Preventivo_${safeNum}.pdf`;
+
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+
+        setTimeout(() => {
+          try { URL.revokeObjectURL(url); } catch (_) {}
+        }, 2500);
+
+        showToast('PDF scaricato', 'success');
+        resetButtonState('PDF scaricato');
+      } catch (err) {
+        try {
+          preparePrintableQuote();
+          showToast('Download diretto non riuscito: aperta anteprima stampa / PDF.', 'warn');
+          setTimeout(() => {
+            try { window.print(); } catch (_) {}
+            resetButtonState();
+          }, 150);
+        } catch (_) {
+          resetButtonState();
+          showToast('Impossibile generare il PDF in questo ambiente.', 'error');
+        }
+      }
+    }
+
+    function toPdfWinAnsi(str) {
+      const s = String(str ?? '')
+        .replace(/€/g, 'EUR ')
+        .replace(/’/g, "'")
+        .replace(/“|”/g, '"')
+        .replace(/–|—/g, '-')
+        .replace(/•/g, '*');
+
+      let out = '';
+      for (let i = 0; i < s.length; i++) {
+        const code = s.charCodeAt(i);
+        if (code === 10 || code === 13) {
+          out += ' ';
+        } else if (code >= 32 && code <= 255) {
+          const ch = String.fromCharCode(code);
+          if (ch === '\\' || ch === '(' || ch === ')') {
+            out += '\\' + ch;
+          } else {
+            out += ch;
+          }
+        } else {
+          out += '?';
+        }
+      }
+      return out;
+    }
+
+    function wrapPdfText(text, maxChars) {
+      const words = String(text ?? '').trim().split(/\s+/).filter(Boolean);
+      if (words.length === 0) return [];
+      const lines = [];
+      let current = '';
+      for (const w of words) {
+        const next = current ? `${current} ${w}` : w;
+        if (next.length <= maxChars) {
+          current = next;
+        } else {
+          if (current) lines.push(current);
+          current = w.length > maxChars ? w.slice(0, maxChars) : w;
+        }
+      }
+      if (current) lines.push(current);
+      return lines;
+    }
+
+    function buildRealPdfDocument(q, t, company) {
+      const ops = [];
+      const drawText = (txt, x, y, size = 10, bold = false, rgb = '0.06 0.09 0.16') => {
+        const fontKey = bold ? '/F2' : '/F1';
+        const safe = toPdfWinAnsi(txt);
+        ops.push(`BT ${fontKey} ${size} Tf ${rgb} rg 1 0 0 1 ${x.toFixed(1)} ${y.toFixed(1)} Tm (${safe}) Tj ET`);
+      };
+      const drawLine = (x1, y1, x2, y2, width = 0.8, gray = '0.78') => {
+        ops.push(`${gray} G ${width} w ${x1.toFixed(1)} ${y1.toFixed(1)} m ${x2.toFixed(1)} ${y2.toFixed(1)} l S`);
+      };
+      const drawRect = (x, y, w, h, fillRgb = '0.97 0.98 0.99') => {
+        ops.push(`${fillRgb} rg ${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)} re f`);
+      };
+
+      let y = 795;
+      drawText('VOCEPREVENTIVO', 45, y, 16, true, '0.76 0.25 0.05');
+      drawText(`Preventivo #${q.number || ''}`, 390, y, 13, true, '0.06 0.09 0.16');
+      y -= 16;
+      drawText(`Data: ${formatDateIt(q.createdAt)}`, 390, y, 9.5, false, '0.30 0.36 0.46');
+      y -= 13;
+      drawText(`Validita: ${q.validityDays || 30} giorni`, 390, y, 9.5, false, '0.30 0.36 0.46');
+
+      let compY = 774;
+      if (company && company.name) {
+        drawText(company.name, 45, compY, 12, true, '0.06 0.09 0.16');
+        compY -= 14;
+      }
+      if (company && company.vat) {
+        drawText(`P.IVA: ${company.vat}`, 45, compY, 9.5, false, '0.25 0.30 0.39');
+        compY -= 13;
+      }
+      const contactParts = [];
+      if (company && company.phone) contactParts.push(`Tel: ${company.phone}`);
+      if (company && company.email) contactParts.push(`Email: ${company.email}`);
+      if (contactParts.length > 0) {
+        drawText(contactParts.join('  |  '), 45, compY, 9.5, false, '0.25 0.30 0.39');
+        compY -= 13;
+      }
+
+      y = Math.min(725, compY - 6);
+      drawLine(45, y, 550, y, 1.2, '0.10 0.14 0.23');
+
+      y -= 16;
+      const clientBoxH = 44;
+      drawRect(45, y - clientBoxH + 10, 505, clientBoxH, '0.96 0.97 0.99');
+      drawText('CLIENTE', 55, y, 8.5, true, '0.39 0.45 0.55');
+      y -= 13;
+      drawText(q.clientName || 'Cliente non indicato', 55, y, 11, true, '0.06 0.09 0.16');
+      if (q.clientAddress) {
+        y -= 13;
+        drawText(`Indirizzo: ${q.clientAddress}`, 55, y, 9.5, false, '0.20 0.25 0.33');
+      }
+
+      y -= 26;
+      drawText('Descrizione', 45, y, 9.5, true, '0.06 0.09 0.16');
+      drawText('Unita', 295, y, 9.5, true, '0.06 0.09 0.16');
+      drawText('Q.ta', 355, y, 9.5, true, '0.06 0.09 0.16');
+      drawText('Prezzo un.', 405, y, 9.5, true, '0.06 0.09 0.16');
+      drawText('Totale', 495, y, 9.5, true, '0.06 0.09 0.16');
+      y -= 6;
+      drawLine(45, y, 550, y, 1, '0.10 0.14 0.23');
+
+      const items = Array.isArray(q.items) ? q.items : [];
+      for (const item of items) {
+        const qty = Math.max(0, parseNum(item.quantity, 0));
+        const price = Math.max(0, parseNum(item.unitPrice, 0));
+        const lineTot = round2(qty * price);
+        const descLines = wrapPdfText(item.description || 'Voce', 38);
+        const rowLines = Math.max(1, descLines.length);
+
+        if (y - rowLines * 13 < 130) {
+          y = 770;
+          ops.push('showpage');
+        }
+
+        y -= 14;
+        const startRowY = y;
+        descLines.forEach((dl, idx) => {
+          drawText(dl, 45, startRowY - idx * 12, 9.5, false, '0.06 0.09 0.16');
+        });
+        drawText(item.unit || 'intervento', 295, startRowY, 9, false, '0.30 0.36 0.46');
+        drawText(String(qty), 358, startRowY, 9.5, false, '0.06 0.09 0.16');
+        drawText(formatEur(price), 405, startRowY, 9.5, false, '0.06 0.09 0.16');
+        drawText(formatEur(lineTot), 485, startRowY, 9.5, true, '0.06 0.09 0.16');
+
+        y = startRowY - (rowLines - 1) * 12 - 5;
+        drawLine(45, y, 550, y, 0.4, '0.88 0.90 0.93');
+      }
+
+      y -= 20;
+      const totXLabel = 355;
+      const totXVal = 480;
+
+      drawText('Subtotale:', totXLabel, y, 9.5, false, '0.25 0.30 0.39');
+      drawText(formatEur(t.subtotal), totXVal, y, 9.5, true, '0.06 0.09 0.16');
+
+      if (t.discountAmount > 0) {
+        y -= 14;
+        const dLabel = q.discountType === 'pct' ? `Sconto (${q.discountValue}%):` : 'Sconto:';
+        drawText(dLabel, totXLabel, y, 9.5, false, '0.05 0.45 0.25');
+        drawText(`-${formatEur(t.discountAmount)}`, totXVal, y, 9.5, true, '0.05 0.45 0.25');
+      }
+
+      y -= 14;
+      drawText('Imponibile:', totXLabel, y, 9.5, false, '0.25 0.30 0.39');
+      drawText(formatEur(t.taxable), totXVal, y, 9.5, true, '0.06 0.09 0.16');
+
+      y -= 14;
+      const vatPct = parseNum(q.vatRate, 10);
+      drawText(vatPct === 0 ? 'IVA (Esente):' : `IVA (${vatPct}%):`, totXLabel, y, 9.5, false, '0.25 0.30 0.39');
+      drawText(formatEur(t.vatAmount), totXVal, y, 9.5, true, '0.06 0.09 0.16');
+
+      y -= 6;
+      drawLine(totXLabel, y, 550, y, 1.2, '0.06 0.09 0.16');
+      y -= 16;
+      drawText('TOTALE:', totXLabel, y, 11, true, '0.06 0.09 0.16');
+      drawText(formatEur(t.total), totXVal, y, 11.5, true, '0.76 0.25 0.05');
+
+      if (q.notes && String(q.notes).trim()) {
+        y -= 28;
+        drawText('NOTE E CONDIZIONI', 45, y, 8.5, true, '0.39 0.45 0.55');
+        const noteLines = wrapPdfText(String(q.notes).trim(), 88);
+        for (const nl of noteLines) {
+          y -= 13;
+          if (y < 45) break;
+          drawText(nl, 45, y, 9.5, false, '0.20 0.25 0.33');
+        }
+      }
+
+      const contentStream = ops.join('\n');
+      const objects = [
+        '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n',
+        '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n',
+        '3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>\nendobj\n',
+        '4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj\n',
+        '5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>\nendobj\n',
+        `6 0 obj\n<< /Length ${contentStream.length} >>\nstream\n${contentStream}\nendstream\nendobj\n`
+      ];
+
+      let pdf = '%PDF-1.4\n';
+      const offsets = [0];
+      for (const obj of objects) {
+        offsets.push(pdf.length);
+        pdf += obj;
+      }
+
+      const xrefStart = pdf.length;
+      pdf += `xref\n0 ${objects.length + 1}\n`;
+      pdf += '0000000000 65535 f \n';
+      for (let i = 1; i <= objects.length; i++) {
+        pdf += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
+      }
+
+      pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
+      return pdf;
+    }
+
+    function shareQuoteOnWhatsApp() {
+      saveCurrentQuoteToHistory(false);
+      const q = getQuote();
+      const t = computeTotals(q);
+      const company = appState.company.name || 'Preventivo';
+
+      const rowsText = q.items
+        .map(it => {
+          const qty = Math.max(0, parseNum(it.quantity, 0));
+          const price = Math.max(0, parseNum(it.unitPrice, 0));
+          return `• ${it.description || 'Voce'} (${qty} ${it.unit}): ${formatEur(round2(qty * price))}`;
+        })
+        .join('\n');
+
+      const msg = [
+        `*${company}* — Preventivo #${q.number}`,
+        q.clientName ? `Cliente: *${q.clientName}*` : '',
+        q.clientAddress ? `Indirizzo: ${q.clientAddress}` : '',
+        '',
+        rowsText,
+        '',
+        `*Totale preventivo: ${formatEur(t.total)}*`,
+        `Validità: ${q.validityDays || 30} giorni`
+      ]
+        .filter(Boolean)
+        .join('\n');
+
+      const url = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      const win = window.open(url, '_blank', 'noopener,noreferrer');
+      if (!win) {
+        showToast('Link WhatsApp pronto: consenti i pop-up o copia il testo.', 'warn');
+      }
+    }
+
+    function renderHistoryView() {
+      const container = document.getElementById('history-list-container');
+      container.innerHTML = '';
+
+      if (appState.history.length === 0) {
+        container.innerHTML =
+          '<p class="text-sm text-slate-500 text-center py-8 bg-slate-50 rounded-2xl border border-slate-200">Lo storico è vuoto. Crea un preventivo o tocca <strong>+ Nuovo preventivo</strong>.</p>';
+        return;
+      }
+
+      const statusStyles = {
+        Bozza: 'bg-slate-200 text-slate-800',
+        Inviato: 'bg-blue-100 text-blue-900',
+        Accettato: 'bg-emerald-100 text-emerald-900'
+      };
+
+      appState.history.forEach(quote => {
+        const t = computeTotals(quote);
+        const st = quote.status || 'Bozza';
+        const badgeClass = statusStyles[st] || statusStyles.Bozza;
+
+        const card = document.createElement('div');
+        card.className = 'rounded-2xl p-4 bg-slate-50 border-2 border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4';
+
+        card.innerHTML = `
+          <div class="space-y-1 min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-extrabold text-base text-slate-900">#${escapeHtml(quote.number)}</span>
+              <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full ${badgeClass}">${escapeHtml(st)}</span>
+              <span class="text-xs text-slate-500">${formatDateIt(quote.createdAt)}</span>
+            </div>
+            <p class="font-bold text-slate-800 truncate">
+              ${escapeHtml(quote.clientName || 'Cliente non indicato')}
+              ${quote.clientAddress ? `<span class="font-normal text-slate-600">• ${escapeHtml(quote.clientAddress)}</span>` : ''}
+            </p>
+            <p class="text-lg font-extrabold text-[#9A3412]">${formatEur(t.total)}</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onclick="openQuoteFromHistory('${quote.id}')"
+              class="min-h-[44px] px-4 py-2 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white font-bold text-xs sm:text-sm cursor-pointer"
+            >
+              Apri
+            </button>
+            <button
+              type="button"
+              onclick="duplicateQuoteFromHistory('${quote.id}')"
+              class="min-h-[44px] px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-800 font-bold text-xs sm:text-sm border border-slate-300 cursor-pointer"
+            >
+              Duplica
+            </button>
+            <button
+              type="button"
+              onclick="deleteQuoteFromHistory('${quote.id}')"
+              class="min-h-[44px] px-4 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 font-bold text-xs sm:text-sm border border-red-200 cursor-pointer"
+            >
+              Elimina
+            </button>
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+    }
+
+    function openQuoteFromHistory(quoteId) {
+      const found = appState.history.find(h => h.id === quoteId);
+      if (!found) return;
+      appState.currentQuote = JSON.parse(JSON.stringify(found));
+      switchView('home');
+      showToast(`Preventivo #${found.number} aperto.`, 'info');
+    }
+
+    function duplicateQuoteFromHistory(quoteId) {
+      const found = appState.history.find(h => h.id === quoteId);
+      if (!found) return;
+
+      const copy = JSON.parse(JSON.stringify(found));
+      copy.id = generateId('prv');
+      copy.number = `PRV-${String(appState.counter).padStart(3, '0')}`;
+      appState.counter += 1;
+      copy.createdAt = new Date().toISOString();
+      copy.status = 'Bozza';
+      copy.items = (copy.items || []).map(it => ({ ...it, id: generateId('item') }));
+
+      appState.currentQuote = copy;
+      appState.history.unshift(JSON.parse(JSON.stringify(copy)));
+      persistHistory();
+      switchView('home');
+      showToast(`Creata copia #${copy.number} (Bozza).`, 'success');
+    }
+
+    function startNewBlankQuote() {
+      appState.currentQuote = createFreshBlankQuote();
+      const ta = document.getElementById('dictation-textarea');
+      if (ta) ta.value = '';
+      switchView('home');
+      showToast('Nuovo preventivo vuoto pronto.', 'info');
+    }
+
+    /* =====================================================================
+     * LISTINO, TARIFFE, DATI AZIENDA, RIPRISTINO E IMPORT/EXPORT JSON/CSV
+     * ===================================================================== */
+    function renderListinoView() {
+      const c = appState.company;
+      document.getElementById('company-name').value = c.name || '';
+      document.getElementById('company-vat').value = c.vat || '';
+      document.getElementById('company-phone').value = c.phone || '';
+      document.getElementById('company-email').value = c.email || '';
+
+      const logoImg = document.getElementById('company-logo-img');
+      const placeholder = document.getElementById('company-logo-placeholder');
+      const removeBtn = document.getElementById('btn-remove-logo');
+
+      if (c.logoDataUrl) {
+        logoImg.src = c.logoDataUrl;
+        logoImg.classList.remove('hidden');
+        placeholder.classList.add('hidden');
+        removeBtn.classList.remove('hidden');
+      } else {
+        logoImg.src = '';
+        logoImg.classList.add('hidden');
+        placeholder.classList.remove('hidden');
+        removeBtn.classList.add('hidden');
+      }
+
+      document.getElementById('hourly-rate').value = parseNum(appState.rates.hourlyRate, 0);
+      document.getElementById('callout-rate').value = parseNum(appState.rates.calloutRate, 0);
+      document.getElementById('default-vat').value = appState.defaultVat || '10';
+      renderCatalogList();
+    }
+
+    function saveCompanyAndRates() {
+      appState.company.name = document.getElementById('company-name').value.trim();
+      appState.company.vat = document.getElementById('company-vat').value.trim();
+      appState.company.phone = document.getElementById('company-phone').value.trim();
+      appState.company.email = document.getElementById('company-email').value.trim();
+      appState.rates.hourlyRate = Math.max(0, round2(parseNum(document.getElementById('hourly-rate').value, 0)));
+      appState.rates.calloutRate = Math.max(0, round2(parseNum(document.getElementById('callout-rate').value, 0)));
+      appState.defaultVat = document.getElementById('default-vat').value || '10';
+
+      try {
+        safeStorageSet(STORAGE_KEYS.COMPANY, JSON.stringify(appState.company));
+        safeStorageSet(STORAGE_KEYS.RATES, JSON.stringify(appState.rates));
+        safeStorageSet(STORAGE_KEYS.DEFAULT_VAT, appState.defaultVat);
+      } catch (_) {
+        showToast('Errore nel salvataggio dei dati azienda.', 'error');
+      }
+    }
+
+    function handleLogoUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+
+      if (!file.type.startsWith('image/')) {
+        showToast('Seleziona un file immagine valido.', 'warn');
+        return;
+      }
+      if (file.size > 1500000) {
+        showToast('Immagine troppo grande (massimo 1,5 MB).', 'warn');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        appState.company.logoDataUrl = String(reader.result || '');
+        safeStorageSet(STORAGE_KEYS.COMPANY, JSON.stringify(appState.company));
+        renderListinoView();
+        showToast('Logo aziendale salvato!', 'success');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeCompanyLogo() {
+      appState.company.logoDataUrl = '';
+      safeStorageSet(STORAGE_KEYS.COMPANY, JSON.stringify(appState.company));
+      renderListinoView();
+      showToast('Logo rimosso.', 'info');
+    }
+
+    function renderCatalogList() {
+      const container = document.getElementById('catalog-items-list');
+      container.innerHTML = '';
+
+      if (appState.catalog.length === 0) {
+        container.innerHTML = '<p class="text-sm text-slate-500 text-center py-6">Nessuna voce nel listino.</p>';
+        return;
+      }
+
+      appState.catalog.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'rounded-2xl p-4 bg-slate-50 border-2 border-slate-200 flex flex-col sm:flex-row sm:items-center gap-3';
+
+        card.innerHTML = `
+          <div class="flex-1">
+            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Voce</label>
+            <input
+              type="text"
+              value="${escapeAttr(item.name)}"
+              oninput="editCatalogItem('${item.id}', 'name', this.value)"
+              class="w-full min-h-[44px] px-3 py-1.5 rounded-xl border border-slate-300 focus:border-[#EA580C] outline-none bg-white text-sm sm:text-base font-bold text-slate-900"
+            />
+          </div>
+
+          <div class="grid grid-cols-2 sm:flex items-end gap-3">
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Unità</label>
+              <select
+                onchange="editCatalogItem('${item.id}', 'unit', this.value)"
+                class="w-full sm:w-28 min-h-[44px] px-2.5 py-1.5 rounded-xl border border-slate-300 focus:border-[#EA580C] outline-none bg-white text-sm font-bold"
+              >
+                ${UNITS_LIST.map(u => `<option value="${u}" ${item.unit === u ? 'selected' : ''}>${u}</option>`).join('')}
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Prezzo (EUR)</label>
+              <input
+                type="number"
+                min="0"
+                step="0.5"
+                value="${parseNum(item.unitPrice, 0)}"
+                oninput="editCatalogItem('${item.id}', 'unitPrice', this.value)"
+                class="w-full sm:w-28 min-h-[44px] px-3 py-1.5 rounded-xl border border-slate-300 focus:border-[#EA580C] outline-none bg-white text-sm sm:text-base font-extrabold text-slate-900"
+              />
+            </div>
+
+            <button
+              type="button"
+              onclick="deleteCatalogItem('${item.id}')"
+              class="col-span-2 sm:col-span-1 min-h-[44px] px-3.5 py-2 rounded-xl text-red-700 bg-red-50 hover:bg-red-100 font-bold text-xs cursor-pointer"
+            >
+              Elimina
+            </button>
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+    }
+
+    function addCatalogItem() {
+      const nameInput = document.getElementById('new-catalog-name');
+      const unitSelect = document.getElementById('new-catalog-unit');
+      const priceInput = document.getElementById('new-catalog-price');
+
+      const name = nameInput.value.trim();
+      const unit = unitSelect.value || 'intervento';
+      const unitPrice = Math.max(0, round2(parseNum(priceInput.value, 0)));
+
+      if (!name) {
+        showToast('Inserisci il nome della voce da aggiungere al listino.', 'warn');
+        nameInput.focus();
+        return;
+      }
+
+      appState.catalog.unshift({
+        id: generateId('cat'),
+        name,
+        unit,
+        unitPrice
+      });
+      persistCatalog();
+      nameInput.value = '';
+      priceInput.value = '';
+      renderCatalogList();
+      showToast('Voce aggiunta al listino!', 'success');
+    }
+
+    function editCatalogItem(id, field, val) {
+      const item = appState.catalog.find(c => c.id === id);
+      if (!item) return;
+      item[field] = field === 'unitPrice' ? Math.max(0, round2(parseNum(val, 0))) : val;
+      persistCatalog();
+    }
+
+    function deleteCatalogItem(id) {
+      appState.catalog = appState.catalog.filter(c => c.id !== id);
+      persistCatalog();
+      renderCatalogList();
+      showToast('Voce eliminata dal listino.', 'info');
+    }
+
+    function resetPriceListToDefaults() {
+      appState.catalog = DEFAULT_CATALOG.map(x => ({ ...x }));
+      appState.rates = { ...DEFAULT_RATES };
+      appState.defaultVat = '10';
+      persistCatalog();
+      safeStorageSet(STORAGE_KEYS.RATES, JSON.stringify(appState.rates));
+      safeStorageSet(STORAGE_KEYS.DEFAULT_VAT, '10');
+      renderListinoView();
+      showToast('Listino ripristinato con i 5 prezzi base!', 'success');
+    }
+
+    function exportCatalog(format) {
+      try {
+        if (format === 'csv') {
+          const header = 'voce,unita,prezzo';
+          const lines = appState.catalog.map(c => {
+            const name = `"${String(c.name || '').replace(/"/g, '""')}"`;
+            const unit = `"${String(c.unit || 'intervento').replace(/"/g, '""')}"`;
+            const price = Math.max(0, round2(parseNum(c.unitPrice, 0)));
+            return `${name},${unit},${price}`;
+          });
+          triggerDownload('\uFEFF' + [header, ...lines].join('\n'), 'listino-vocepreventivo.csv', 'text/csv;charset=utf-8;');
+          showToast('Listino esportato in CSV!', 'success');
+          return;
+        }
+
+        const payload = {
+          app: 'VocePreventivo',
+          exportedAt: new Date().toISOString(),
+          defaultVat: appState.defaultVat,
+          rates: appState.rates,
+          company: appState.company,
+          catalog: appState.catalog
+        };
+        triggerDownload(JSON.stringify(payload, null, 2), 'listino-vocepreventivo.json', 'application/json;charset=utf-8;');
+        showToast('Listino esportato in JSON!', 'success');
+      } catch (_) {
+        showToast('Impossibile esportare il listino.', 'error');
+      }
+    }
+
+    function triggerDownload(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function handleCatalogImport(event) {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const text = String(reader.result || '').replace(/^\uFEFF/, '').trim();
+          if (!text) {
+            showToast('Il file selezionato è vuoto.', 'warn');
+            return;
+          }
+
+          let importedItems = [];
+          if (text.startsWith('{') || text.startsWith('[')) {
+            const parsed = JSON.parse(text);
+            const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.catalog) ? parsed.catalog : []);
+            importedItems = arr
+              .filter(r => r && (r.name || r.voce))
+              .map(r => normalizeCatalogEntry({
+                name: r.name || r.voce,
+                unit: r.unit || r.unita || 'intervento',
+                unitPrice: r.unitPrice ?? r.prezzo ?? 0
+              }));
+          } else {
+            const rows = text.split(/\r?\n/).map(r => r.trim()).filter(Boolean);
+            for (let i = 0; i < rows.length; i++) {
+              const cols = splitCsvLine(rows[i]);
+              if (i === 0 && /^(voce|name|descrizione)$/i.test((cols[0] || '').trim())) continue;
+              if (cols[0]) {
+                importedItems.push(normalizeCatalogEntry({
+                  name: cols[0],
+                  unit: cols[1] || 'intervento',
+                  unitPrice: cols[2] || 0
+                }));
+              }
+            }
+          }
+
+          if (importedItems.length === 0) {
+            showToast('Nessuna voce valida trovata nel file.', 'warn');
+            return;
+          }
+
+          appState.catalog = importedItems;
+          persistCatalog();
+          renderCatalogList();
+          showToast(`Importate ${importedItems.length} voci nel listino!`, 'success');
+        } catch (_) {
+          showToast('Formato file non valido: usa un JSON o CSV valido.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function splitCsvLine(line) {
+      const res = [];
+      let cur = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            cur += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if ((ch === ',' || ch === ';') && !inQuotes) {
+          res.push(cur.trim());
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      res.push(cur.trim());
+      return res;
+    }
+
+    /* =====================================================================
+     * INIZIALIZZAZIONE ALL'AVVIO
+     * ===================================================================== */
+    function bindTapFallback(el, handler) {
+      if (!el) return;
+      let lastTouchTime = 0;
+      el.addEventListener('touchend', (ev) => {
+        if (ev.cancelable) ev.preventDefault();
+        lastTouchTime = Date.now();
+        handler(ev);
+      }, { passive: false });
+      el.addEventListener('click', (ev) => {
+        if (Date.now() - lastTouchTime < 450) return;
+        handler(ev);
+      });
+    }
+
+    function attachCriticalHandlers() {
+      bindTapFallback(document.getElementById('btn-record-voice'), () => toggleVoiceRecording());
+      bindTapFallback(document.getElementById('btn-keyboard-voice'), () => focusDictationForMobileKeyboard());
+      const genBtn = document.querySelector('button[onclick="generateQuoteFromText()"]');
+      bindTapFallback(genBtn, () => generateQuoteFromText());
+      const pdfBtn = document.getElementById('btn-download-pdf');
+      bindTapFallback(pdfBtn, () => downloadQuotePdf());
+      const waBtn = document.querySelector('button[onclick="shareQuoteOnWhatsApp()"]');
+      bindTapFallback(waBtn, () => shareQuoteOnWhatsApp());
+      const saveHistBtn = document.querySelector('button[onclick="saveCurrentQuoteToHistory(true)"]');
+      bindTapFallback(saveHistBtn, () => saveCurrentQuoteToHistory(true));
+    }
+
+    function initApp() {
+      setupMobileManifest();
+      loadFromStorage();
+      updateHistoryBadges();
+      switchView('home');
+      attachCriticalHandlers();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
